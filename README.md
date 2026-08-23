@@ -1,6 +1,6 @@
 # Driver-Drowsiness-Detection
 A small deep learning project for detecting visual signs of driver drowsiness using YOLO11n.
-This project uses a YOLO11n object detection model to detect the driver's eye and mouth states from images and videos.
+This project uses a YOLO11n object detection model to detect the driver's eye and mouth states from images and videos. Our dataset is obtained from the following source: [Here](https://data.mendeley.com/datasets/chvz7vh2dc/1)
 
 The model is trained to recognize four classes:
 - eye_open
@@ -10,7 +10,7 @@ The model is trained to recognize four classes:
 
 The detected states are then used to identify simple visual signs of drowsiness, such as prolonged eye closure or repeated mouth opening.
 
-Our pipeline
+Our pipeline:
 Dataset → Annotation → YOLO11n Training → Evaluation → Detection → Drowsiness Classification
 
 1. Prepare and annotate the dataset
