@@ -1,0 +1,28 @@
+{
+  "accuracy": 1.0,
+  "macro_f1": 1.0,
+  "per_class_metrics": {
+    "mata_terbuka": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 198
+    },
+    "mata_terpejam": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 28
+    }
+  },
+  "confusion_matrix": [
+    [
+      198,
+      0
+    ],
+    [
+      0,
+      28
+    ]
+  ]
+}
