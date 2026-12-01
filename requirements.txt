@@ -1,0 +1,12 @@
+# Versions verified on Python 3.14 (CPU)
+torch>=2.6
+torchvision>=0.21
+numpy
+pandas
+Pillow>=9.1
+matplotlib
+# Face detection (src/preprocessing/face_detector.py); 4.x (4.8+) and 5.x both work
+opencv-python>=4.8
+# Only to show figures when running src/eda/dataset_eda.py cell by cell
+ipython
+ipykernel
