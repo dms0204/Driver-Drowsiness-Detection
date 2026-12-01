@@ -1,0 +1,144 @@
+{
+  "eye_state": {
+    "Majority class (always open)": {
+      "accuracy": 0.8614,
+      "macro_f1": 0.4628,
+      "per_class_metrics": {
+        "mata_terbuka": {
+          "precision": 0.8614,
+          "recall": 1.0,
+          "f1_score": 0.9255,
+          "support": 87
+        },
+        "mata_terpejam": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1_score": 0.0,
+          "support": 14
+        }
+      },
+      "confusion_matrix": [
+        [
+          87,
+          0
+        ],
+        [
+          14,
+          0
+        ]
+      ]
+    },
+    "Eye CNN only (single frame)": {
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "per_class_metrics": {
+        "mata_terbuka": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "support": 87
+        },
+        "mata_terpejam": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "support": 14
+        }
+      },
+      "confusion_matrix": [
+        [
+          87,
+          0
+        ],
+        [
+          0,
+          14
+        ]
+      ]
+    },
+    "Eye + Mouth fusion MLP (single frame)": {
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "per_class_metrics": {
+        "mata_terbuka": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "support": 87
+        },
+        "mata_terpejam": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "support": 14
+        }
+      },
+      "confusion_matrix": [
+        [
+          87,
+          0
+        ],
+        [
+          0,
+          14
+        ]
+      ]
+    },
+    "Eye + Mouth CNN + GRU (temporal)": {
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "per_class_metrics": {
+        "mata_terbuka": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "support": 87
+        },
+        "mata_terpejam": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "support": 14
+        }
+      },
+      "confusion_matrix": [
+        [
+          87,
+          0
+        ],
+        [
+          0,
+          14
+        ]
+      ]
+    }
+  },
+  "mouth_cnn": {
+    "accuracy": 0.9908,
+    "macro_f1": 0.9844,
+    "per_class_metrics": {
+      "tidak_menguap": {
+        "precision": 1.0,
+        "recall": 0.9889,
+        "f1_score": 0.9944,
+        "support": 90
+      },
+      "menguap": {
+        "precision": 0.95,
+        "recall": 1.0,
+        "f1_score": 0.9744,
+        "support": 19
+      }
+    },
+    "confusion_matrix": [
+      [
+        89,
+        1
+      ],
+      [
+        0,
+        19
+      ]
+    ]
+  }
+}
