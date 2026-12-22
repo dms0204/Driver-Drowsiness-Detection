@@ -5,7 +5,7 @@ Detecting visual signs of driver drowsiness (closed eyes and yawning) from camer
 | | Approach | Where | Status |
 |---|---|---|---|
 | A | Eye CNN + Mouth CNN + GRU (PyTorch) | `src/`, `scripts/`, `results/` | Trained and evaluated |
-| B | YOLO11n object detection | `src/main.ipynb`, `runs/` | Experiment |
+| B | YOLO11n object detection | `src/main.ipynb`, `runs/` | Trained and evaluated |
 
 ## Dataset
 
@@ -104,7 +104,31 @@ Pipeline:
 5. Analyze detected eye and mouth states
 6. Determine whether the driver shows signs of drowsiness
 
-The code is in `src/main.ipynb` and the training run is in `runs/drowsiness_yolo11n/`.
+The code is in `src/main.ipynb` and the training run (20 epochs, CPU) is in `runs/drowsiness_yolo11n/`. Run the notebook from the repository root after `pip install -r requirements.txt`. It uses the same dataset location (`DROWSINESS_DATA_DIR`), the same chronological train / validation split (`data_splits/`) and the same test set as Approach A, and writes a YOLO-format copy to `yolo_dataset/` (not tracked by git).
+
+Detection results (precision, recall and mAP of the boxes):
+
+| Data | Precision | Recall | mAP50 | mAP50-95 |
+|---|---|---|---|---|
+| Validation (113 frames, 335 boxes) | 0.976 | 0.999 | 0.994 | 0.923 |
+| Test (137 frames, 410 boxes) | 0.947 | 0.974 | 0.987 | 0.938 |
+
+### Comparison with Approach A on the test set
+
+Same frames and the same metric code (`src/evaluation/`). Approach A classifies the annotated boxes; YOLO finds the boxes itself.
+
+| Eye state, 125 frames | Accuracy | Macro F1 | Closed recall | Errors |
+|---|---|---|---|---|
+| Eye CNN only (A) | 0.976 | 0.959 | 0.955 | 3 |
+| CNN + GRU (A) | 0.952 | 0.911 | 0.773 | 6 |
+| YOLO11n (B) | 0.984 | 0.973 | 1.000 | 2 |
+
+| Mouth state, 136 frames | Macro F1 | Yawn recall |
+|---|---|---|
+| Mouth CNN (A) | 0.978 | 1.000 |
+| YOLO11n (B) | 0.978 | 1.000 |
+
+The difference is one frame out of 125, and the test set has only 22 closed-eye frames, most of them close to training frames (see Results above). The two approaches perform about the same here. YOLO has not been run on the 47 extra video sessions.
 
 ## Credits
 

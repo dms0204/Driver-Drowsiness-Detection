@@ -9,15 +9,18 @@
 
 ```
 Driver Drowsiness/
+├── README.md               ← Overview of both approaches, quick start
 ├── PLAN.md                 ← Project overview, status, results, next steps
 ├── FILE_MAP.md             ← This file
 ├── requirements.txt        ← Python dependencies
 ├── .gitignore              ← Files git should not track
+├── .gitattributes          ← Leaves notebooks out of GitHub language statistics
 ├── checkpoints/            ← Saved model weights (.pth)
 ├── data/                   ← Extracted CNN features (.pt tensors)
 ├── data_splits/            ← Train / Val CSV manifests
 ├── assets/                 ← Third-party model files
 ├── results/                ← Reports, figures, metrics
+├── runs/                   ← YOLO11n training run (Approach B)
 ├── scripts/                ← Standalone runner scripts
 └── src/                    ← Core Python package (models, data, training, etc.)
 ```
@@ -173,6 +176,15 @@ Driver Drowsiness/
 |------|-------------|
 | `metrics.py` | `compute_classification_metrics(y_true, y_pred, target_names)`. Computes accuracy, per-class precision, recall, F1, macro averages, and a confusion matrix. Returns a dict used by all training and evaluation scripts. |
 | `inference.py` | Checkpoint loading, per-crop prediction, and the same-frames eye-state comparison used by the three evaluations. |
+
+---
+
+## Approach B — YOLO11n
+
+| File | Description |
+|------|-------------|
+| `src/main.ipynb` | Reads the dataset location and the train / validation split from `src/config.py` and `data_splits/` (same as Approach A), writes a YOLO-format copy of the train, validation and test frames to `yolo_dataset/` (generated, not tracked), trains YOLO11n, reports precision, recall and mAP on validation and test, scores eye and mouth state per test frame the same way as `scripts/evaluate_test.py`, and applies a simple rule (5 consecutive closed-eye frames → drowsy) to one subject's frames. |
+| `runs/drowsiness_yolo11n/` | Ultralytics output of the 20-epoch training run: `args.yaml`, `results.csv`, curves, confusion matrices, sample batches and `weights/best.pt` / `last.pt`. |
 
 ---
 

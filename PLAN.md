@@ -158,6 +158,9 @@ Per crop on all 137 test frames: Eye CNN macro F1 0.9379, Mouth CNN macro F1 0.9
 Over 5 random seeds the GRU scored 0.91–0.94 macro F1 on test (mean 0.923), and the fusion
 model 0.91–0.94 (mean 0.923). Both stayed below the Eye CNN alone.
 
+The YOLO11n detector (README, Approach B) was scored on the same 125 frames with the same
+code: macro F1 0.973, 2 errors. It finds the boxes itself instead of using the annotated ones.
+
 ### External video sessions (16,637 frames, never used before)
 
 | Model | Accuracy | Macro F1 | Closed precision | Closed recall | Errors |

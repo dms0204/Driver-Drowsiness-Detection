@@ -10,3 +10,5 @@ opencv-python>=4.8
 # Only to show figures when running src/eda/dataset_eda.py cell by cell
 ipython
 ipykernel
+# Approach B only (src/main.ipynb, YOLO11n); verified with 8.4.120
+ultralytics
