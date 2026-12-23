@@ -5,7 +5,7 @@ Detects two visual signs of driver drowsiness, **closed eyes** and **yawning**, 
 - **A. Eye CNN + Mouth CNN + GRU** (PyTorch, MobileNetV2). Classifies eye and mouth regions cut from boxes that are already given. A GRU looks at 5 consecutive frames.
 - **B. YOLO11n** (Ultralytics). Finds the eyes and mouth in the full frame and classifies them in one step.
 
-Neither approach outputs "drowsy / alert" yet: the dataset has no such labels. There is no live camera demo.
+Neither approach gives a validated "drowsy / alert" decision: the dataset has no such labels. The notebook ends with a simple rule (5 consecutive closed-eye frames → drowsy), applied to training frames as a demonstration only. There is no live camera demo.
 
 ## Results
 
