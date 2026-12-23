@@ -1,136 +1,152 @@
 # Driver-Drowsiness-Detection
 
-Detecting visual signs of driver drowsiness (closed eyes and yawning) from camera frames. This repository holds two approaches trained on the same annotated dataset:
+Detects two visual signs of driver drowsiness, **closed eyes** and **yawning**, in camera frames. Two approaches are trained on the same data and scored on the same frames with the same metric code:
 
-| | Approach | Where | Status |
-|---|---|---|---|
-| A | Eye CNN + Mouth CNN + GRU (PyTorch) | `src/`, `scripts/`, `results/` | Trained and evaluated |
-| B | YOLO11n object detection | `src/main.ipynb`, `runs/` | Trained and evaluated |
+- **A. Eye CNN + Mouth CNN + GRU** (PyTorch, MobileNetV2). Classifies eye and mouth regions cut from boxes that are already given. A GRU looks at 5 consecutive frames.
+- **B. YOLO11n** (Ultralytics). Finds the eyes and mouth in the full frame and classifies them in one step.
 
-## Dataset
+Neither approach outputs "drowsy / alert" yet: the dataset has no such labels. There is no live camera demo.
 
-Frames from three subjects (`dhilah`, `uzan`, `nugro`) with hand-drawn boxes for four classes. Source: [Mendeley Data](https://data.mendeley.com/datasets/chvz7vh2dc/1). The labels are Indonesian:
+## Results
 
-| Label | Meaning |
-|---|---|
-| `mata_terbuka` | eyes open |
-| `mata_terpejam` | eyes closed |
-| `tidak_menguap` | not yawning |
-| `menguap` | yawning |
+Macro F1 averages the F1 score of both classes, so the rare class (closed eyes, yawning) counts as much as the common one. 1.0 is perfect.
 
-| Set | Frames | Use |
-|---|---|---|
-| Train | 450 | Fitting |
-| Validation | 113 | Choosing the best checkpoint |
-| Test | 137 | Final check |
-| `other_testing` | 16,842 (47 video sessions) | Extra check: different lighting, angles and accessories |
+### Test set (137 frames)
 
-The dataset is not in this repository. By default the code looks in `D:\Annotated Drowsiness Detection Dataset Captured Us\`. Set the `DROWSINESS_DATA_DIR` environment variable to the dataset's `modelling` folder to use another location, and keep `other_testing` next to it.
+Eye state per frame, on the 125 frames every model can be scored on:
 
-## Approach A: Eye CNN + Mouth CNN + GRU
+| Model | Accuracy | Macro F1 | Closed-eye recall | Errors |
+|---|---|---|---|---|
+| Always guess "open" | 0.824 | 0.452 | 0.000 | 22 |
+| A: Eye CNN | 0.976 | 0.959 | 0.955 | 3 |
+| A: Eye + Mouth fusion (single frame) | 0.960 | 0.932 | 0.909 | 5 |
+| A: CNN + GRU (5 frames) | 0.952 | 0.911 | 0.773 | 6 |
+| **B: YOLO11n** | **0.984** | **0.973** | **1.000** | **2** |
 
-```
-frame + eye and mouth boxes
-   ├── 2 eye crops  → Eye CNN   (MobileNetV2) → 2 × 1280 features, averaged
-   └── 1 mouth crop → Mouth CNN (MobileNetV2) → 1280 features
-                         fused 2560 features per frame, 5 consecutive frames
-                         GRU → eyes open / closed
-```
+Per annotated box: eyes 0.938 (A) and 0.938 (B), mouth 0.978 (A) and 1.000 (B).
 
-Each CNN classifies one region (open or closed eyes, yawning or not). The GRU predicts **eye state only**. Neither produces a "drowsy / alert" decision, and the models take boxes as input. `FaceDetector` (OpenCV YuNet) can estimate the boxes in a raw image, but nothing connects it to a live camera yet.
+### External video sessions (16,842 frames, 47 sessions)
 
-### Results
+These sessions were never used for training or tuning and cover other lighting, camera angles and accessories. They are the most realistic check.
 
-CNN macro F1 per cropped region (1.0 is perfect):
+| Model | Eye state per frame: macro F1 | Closed-eye recall | Eye box macro F1 | Mouth box macro F1 | Yawn recall |
+|---|---|---|---|---|---|
+| A: Eye CNN / Mouth CNN | 0.855 | 0.793 | 0.840 | 0.847 | 0.753 |
+| A: CNN + GRU | 0.797 | 0.497 | | | |
+| B: YOLO11n | 0.859 | 0.668 | 0.836 | 0.882 | 0.685 |
 
-| Data | Eye CNN | Mouth CNN |
-|---|---|---|
-| Validation | 1.000 | 0.984 |
-| Test | 0.938 | 0.978 |
-| 47 extra video sessions | 0.840 | 0.847 |
+YOLO did not find 10.4% of the eye boxes and 4.8% of the mouth boxes. These count as "open" and "not yawning".
 
-Read these with care:
+By lighting (macro F1 per box; closed-eye recall in brackets):
 
-- Validation picked the saved model and shows the same three people as training, so its scores are optimistic.
-- Most test frames are within 5 frames of a training or validation frame, so the test is not independent.
-- The extra videos are the most realistic check. On them the Eye CNN finds 68% of closed eyes, and lighting matters a lot: at 28 lux it finds under 1 in 5.
-- The GRU does not beat the Eye CNN alone on test or on the videos.
+| Lux | Eyes, A | Eyes, B | Mouth, A | Mouth, B |
+|---|---|---|---|---|
+| 0 | 0.756 (0.54) | 0.633 (0.23) | 0.642 | 0.592 |
+| 28 | 0.552 (0.18) | 0.902 (0.88) | 0.960 | 0.949 |
+| 45 | 0.886 (0.79) | 0.871 (0.68) | 0.901 | 0.901 |
+| 86 | 0.935 (0.88) | 0.934 (0.88) | 0.945 | 0.949 |
+| 615 | 0.892 (0.81) | 0.898 (0.75) | 0.876 | 0.916 |
 
-Full tables, the ablation study and the list of fixes are in [PLAN.md](PLAN.md).
+### What the numbers mean
 
-### Quick start
+- **A and B perform about the same overall.** On the videos, YOLO is more precise; the Eye CNN finds more closed eyes (79% vs 67%).
+- **Darkness is the main weakness.** At 0 lux both miss many closed eyes, YOLO more so. At 28 lux the Eye CNN fails and YOLO does well.
+- **The GRU does not help.** It is worse than the Eye CNN alone on test and on the videos.
+- **Test scores are optimistic.** The test frames show the same three people as training, and 85% of them are within 5 frames of a training or validation frame. The videos give the more realistic picture.
+- Approach A uses the annotated boxes, so its numbers leave out detection errors. YOLO finds the boxes itself.
 
-Verified with Python 3.14 on CPU. Run from the repository root.
+Full reports: [results/test_report.md](results/test_report.md), [results/other_videos_report.md](results/other_videos_report.md), [results/yolo_report.md](results/yolo_report.md). The ablation study, the list of fixes and the next steps are in [PLAN.md](PLAN.md).
+
+## Installation
+
+Tested with Python 3.14 on Windows, CPU only. A GPU is used automatically if PyTorch finds one.
 
 ```bash
+git clone https://github.com/dms0204/Driver-Drowsiness-Detection.git
+cd Driver-Drowsiness-Detection
+python -m venv .venv
+.venv\Scripts\activate          # Windows; on Linux / macOS: source .venv/bin/activate
 pip install -r requirements.txt
-
-python scripts/create_splits.py
-python src/features/extract_features.py     # uses the checkpoints in checkpoints/
-python scripts/evaluate_test.py             # writes results/test_report.md
-python scripts/evaluate_other_videos.py     # several minutes
 ```
 
-To retrain: `src/training/train_eye.py`, `train_mouth.py` and `train_gru.py` (they overwrite the checkpoints), then `scripts/ablation_study.py`. The full run order is in [PLAN.md](PLAN.md), and every file is described in [FILE_MAP.md](FILE_MAP.md).
+The trained weights are included (`checkpoints/` for A, `runs/drowsiness_yolo11n/weights/` for B), so you can evaluate without training.
+
+### Dataset
+
+The dataset is not in this repository. Download it from [Mendeley Data](https://data.mendeley.com/datasets/chvz7vh2dc/1) and extract it so the folders look like this:
 
 ```
-src/          package: config, data, preprocessing, models, training, features, evaluation, eda
-scripts/      dataset inspection, splits, class weights, EDA figures, ablation and evaluations
-checkpoints/  trained weights
-data/         extracted feature tensors
-data_splits/  train and validation manifests
-results/      reports, figures and metrics
-assets/       third-party model file (YuNet face detector, MIT license)
+<dataset folder>/
+├── modelling/
+│   ├── training/training/          # 563 frames + bounding_boxes.labels (train and validation)
+│   └── testing/testing/            # 137 frames + bounding_boxes.labels
+└── other_testing/other_testing/other_testing/   # 47 session folders, each with output.labels
 ```
 
-## Approach B: YOLO11n
+Then point the code to the `modelling` folder (the default is `D:\Annotated Drowsiness Detection Dataset Captured Us\modelling`):
 
-A YOLO11n object detection model finds the driver's eyes and mouth in images and videos and classifies their state. It is trained on the same dataset as Approach A.
+```bash
+# Windows PowerShell
+$env:DROWSINESS_DATA_DIR = "C:\path\to\<dataset folder>\modelling"
+# Linux / macOS
+export DROWSINESS_DATA_DIR="/path/to/<dataset folder>/modelling"
+```
 
-The model is trained to recognize four classes:
-- eye_open
-- eye_closed
-- mouth_open
-- mouth_closed
+Labels are Indonesian: `mata_terbuka` eyes open, `mata_terpejam` eyes closed, `tidak_menguap` not yawning, `menguap` yawning.
 
-The detected states are then used to identify simple visual signs of drowsiness, such as prolonged eye closure or repeated mouth opening.
+## Usage
 
-Pipeline:
+Run everything from the repository root.
 
-1. Prepare and annotate the dataset
-2. Train a YOLO11n object detection model
-3. Evaluate model performance using precision, recall and mAP
-4. Test the trained model on images and videos
-5. Analyze detected eye and mouth states
-6. Determine whether the driver shows signs of drowsiness
+**Evaluate the included models:**
 
-The code is in `src/main.ipynb` and the training run (20 epochs, CPU) is in `runs/drowsiness_yolo11n/`. Run the notebook from the repository root after `pip install -r requirements.txt`. It uses the same dataset location (`DROWSINESS_DATA_DIR`), the same chronological train / validation split (`data_splits/`) and the same test set as Approach A, and writes a YOLO-format copy to `yolo_dataset/` (not tracked by git).
+```bash
+python scripts/evaluate_test.py             # A on the test set      -> results/test_report.md
+python scripts/evaluate_other_videos.py     # A on the video sessions (several minutes)
+python scripts/evaluate_yolo.py             # B next to A on both (about 30 minutes on CPU)
+```
 
-Detection results (precision, recall and mAP of the boxes):
+**Retrain Approach A** (overwrites `checkpoints/`):
 
-| Data | Precision | Recall | mAP50 | mAP50-95 |
-|---|---|---|---|---|
-| Validation (113 frames, 335 boxes) | 0.976 | 0.999 | 0.994 | 0.923 |
-| Test (137 frames, 410 boxes) | 0.947 | 0.974 | 0.987 | 0.938 |
+```bash
+python scripts/create_splits.py             # chronological 80/20 split per subject
+python src/training/train_eye.py
+python src/training/train_mouth.py
+python src/features/extract_features.py
+python src/training/train_gru.py
+python scripts/ablation_study.py            # also trains the single-frame fusion baseline
+```
 
-### Comparison with Approach A on the test set
+**Retrain Approach B:** open `src/main.ipynb` and run all cells. It builds a YOLO-format copy of the data in `yolo_dataset/` (same split and test set as A), trains YOLO11n for 20 epochs (about 1 hour on CPU) into `runs/drowsiness_yolo11n/`, and reports validation and test results.
 
-Same frames and the same metric code (`src/evaluation/`). Approach A classifies the annotated boxes; YOLO finds the boxes itself.
+**Find the eyes and mouth in a raw image** (for Approach A, which needs boxes):
 
-| Eye state, 125 frames | Accuracy | Macro F1 | Closed recall | Errors |
-|---|---|---|---|---|
-| Eye CNN only (A) | 0.976 | 0.959 | 0.955 | 3 |
-| CNN + GRU (A) | 0.952 | 0.911 | 0.773 | 6 |
-| YOLO11n (B) | 0.984 | 0.973 | 1.000 | 2 |
+```python
+from PIL import Image
+from src.preprocessing import FaceDetector
 
-| Mouth state, 136 frames | Macro F1 | Yawn recall |
-|---|---|---|
-| Mouth CNN (A) | 0.978 | 1.000 |
-| YOLO11n (B) | 0.978 | 1.000 |
+result = FaceDetector().detect_face_and_rois(Image.open("frame.jpg"))
+# result["eye_boxes"], result["mouth_boxes"]; both empty if no face is found
+```
 
-The difference is one frame out of 125, and the test set has only 22 closed-eye frames, most of them close to training frames (see Results above). The two approaches perform about the same here. YOLO has not been run on the 47 extra video sessions.
+The full run order, including the dataset inspection and EDA scripts, is in [PLAN.md](PLAN.md). Every file is described in [FILE_MAP.md](FILE_MAP.md).
+
+## Project structure
+
+```
+src/            config, data loading, preprocessing, models, training, features, evaluation
+src/main.ipynb  Approach B: YOLO11n data preparation, training and evaluation
+scripts/        dataset inspection, splits, EDA, ablation study, evaluations
+checkpoints/    Approach A weights
+runs/           Approach B training run and weights
+data/           extracted CNN features
+data_splits/    train and validation lists (shared by A and B)
+results/        reports, figures and metrics
+assets/         YuNet face detector (MIT license)
+```
 
 ## Credits
 
+- Dataset: [Mendeley Data](https://data.mendeley.com/datasets/chvz7vh2dc/1) (Edge Impulse export `drowsiness-detection-raspi5-rgb`).
 - Face detection: YuNet from the [OpenCV Model Zoo](https://github.com/opencv/opencv_zoo) (MIT license, see `assets/`).
-- Backbone: MobileNetV2 with ImageNet weights from torchvision.
+- Backbone: MobileNetV2 with ImageNet weights from torchvision. Detector: YOLO11n from [Ultralytics](https://github.com/ultralytics/ultralytics).

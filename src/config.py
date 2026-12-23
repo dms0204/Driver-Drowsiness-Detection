@@ -20,6 +20,8 @@ CHECKPOINTS_DIR = os.path.join(PROJECT_ROOT, "checkpoints")
 RESULTS_DIR = os.path.join(PROJECT_ROOT, "results")
 METRICS_DIR = os.path.join(RESULTS_DIR, "metrics")
 FACE_MODEL_PATH = os.path.join(PROJECT_ROOT, "assets", "face_detection_yunet_2023mar.onnx")
+# YOLO11n detector (Approach B), trained by src/main.ipynb
+YOLO_WEIGHTS = os.path.join(PROJECT_ROOT, "runs", "drowsiness_yolo11n", "weights", "best.pt")
 
 EYE_LABEL_MAP = {'mata_terbuka': 0, 'mata_terpejam': 1}   # open, closed
 MOUTH_LABEL_MAP = {'tidak_menguap': 0, 'menguap': 1}      # no yawn, yawn

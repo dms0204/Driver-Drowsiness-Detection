@@ -9,7 +9,7 @@
 
 ```
 Driver Drowsiness/
-├── README.md               ← Overview of both approaches, quick start
+├── README.md               ← Results of both approaches, installation, usage
 ├── PLAN.md                 ← Project overview, status, results, next steps
 ├── FILE_MAP.md             ← This file
 ├── requirements.txt        ← Python dependencies
@@ -79,6 +79,7 @@ Driver Drowsiness/
 | `ablation_report.md` | Phase 12 ablation study on validation data. Compares a majority-class guess, Eye CNN, single-frame fusion and CNN+GRU on the same frames; reports the Mouth CNN separately. |
 | `test_report.md` | Evaluation on the 137 test frames. |
 | `other_videos_report.md` | Evaluation on the 47 extra video sessions, overall and by lighting. |
+| `yolo_report.md` | YOLO11n (Approach B) on the test set and the 47 video sessions, next to Approach A on the same boxes and frames, overall and by lighting. |
 
 ### `results/figures/` — EDA Visualizations
 
@@ -97,7 +98,7 @@ Driver Drowsiness/
 | `eye_cnn_metrics.json` | Best validation metrics for the Eye CNN: accuracy, macro F1, per-class precision/recall/F1, and confusion matrix. |
 | `mouth_cnn_metrics.json` | Best validation metrics for the Mouth CNN: same format as above. |
 | `gru_metrics.json` | Best validation metrics for the CNN-GRU model: accuracy, macro F1, closed-eye recall, and per-class breakdown. |
-| `ablation_metrics.json`, `test_metrics.json`, `other_videos_metrics.json` | Full metrics behind the three evaluation reports. |
+| `ablation_metrics.json`, `test_metrics.json`, `other_videos_metrics.json`, `yolo_metrics.json` | Full metrics behind the four evaluation reports. |
 
 ---
 
@@ -114,6 +115,7 @@ Driver Drowsiness/
 | `ablation_study.py` | Phase 12 | Trains the single-frame fusion baseline, compares the eye-state models on the same validation frames, evaluates the Mouth CNN, and writes `results/ablation_report.md`. |
 | `evaluate_test.py` | Final | Evaluates all models on the test folder and writes `results/test_report.md`. |
 | `evaluate_other_videos.py` | Extra | Evaluates all models on the `other_testing` video sessions and writes `results/other_videos_report.md`. |
+| `evaluate_yolo.py` | Approach B | Evaluates the YOLO11n detector on the test set and the video sessions on the same boxes and frames as Approach A, and writes `results/yolo_report.md`. Needs `ultralytics`. |
 
 ---
 
@@ -176,6 +178,7 @@ Driver Drowsiness/
 |------|-------------|
 | `metrics.py` | `compute_classification_metrics(y_true, y_pred, target_names)`. Computes accuracy, per-class precision, recall, F1, macro averages, and a confusion matrix. Returns a dict used by all training and evaluation scripts. |
 | `inference.py` | Checkpoint loading, per-crop prediction, and the same-frames eye-state comparison used by the three evaluations. |
+| `yolo.py` | Scores YOLO detections on the annotated boxes (matched by intersection over union ≥ 0.5) and per frame, so Approach B is measured on the same samples as Approach A. |
 
 ---
 
@@ -209,6 +212,9 @@ Dataset Images (D:\...\training)
                 │
     scripts/evaluate_test.py           → results/test_report.md
     scripts/evaluate_other_videos.py   → results/other_videos_report.md
+                │
+    src/main.ipynb (YOLO11n)           → runs/drowsiness_yolo11n/
+    scripts/evaluate_yolo.py           → results/yolo_report.md
 ```
 
 ---

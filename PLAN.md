@@ -103,6 +103,7 @@ python src/training/train_gru.py
 python scripts/ablation_study.py          # also trains the fusion baseline
 python scripts/evaluate_test.py
 python scripts/evaluate_other_videos.py   # several minutes
+python scripts/evaluate_yolo.py           # Approach B, after src/main.ipynb; about half an hour
 ```
 
 If the dataset moves, set `DROWSINESS_DATA_DIR` to the new `modelling` folder. Keep

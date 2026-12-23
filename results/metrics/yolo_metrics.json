@@ -1,0 +1,470 @@
+{
+  "test": {
+    "eye_per_crop": {
+      "accuracy": 0.9635,
+      "macro_f1": 0.9379,
+      "per_class_metrics": {
+        "mata_terbuka": {
+          "precision": 0.9778,
+          "recall": 0.9778,
+          "f1_score": 0.9778,
+          "support": 225
+        },
+        "mata_terpejam": {
+          "precision": 0.898,
+          "recall": 0.898,
+          "f1_score": 0.898,
+          "support": 49
+        }
+      },
+      "confusion_matrix": [
+        [
+          220,
+          5
+        ],
+        [
+          5,
+          44
+        ]
+      ]
+    },
+    "mouth_per_crop": {
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "per_class_metrics": {
+        "tidak_menguap": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "support": 124
+        },
+        "menguap": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "support": 12
+        }
+      },
+      "confusion_matrix": [
+        [
+          124,
+          0
+        ],
+        [
+          0,
+          12
+        ]
+      ]
+    },
+    "eye_missed": 0,
+    "mouth_missed": 0,
+    "eye_state_per_frame": {
+      "accuracy": 0.984,
+      "macro_f1": 0.9734,
+      "per_class_metrics": {
+        "mata_terbuka": {
+          "precision": 1.0,
+          "recall": 0.9806,
+          "f1_score": 0.9902,
+          "support": 103
+        },
+        "mata_terpejam": {
+          "precision": 0.9167,
+          "recall": 1.0,
+          "f1_score": 0.9565,
+          "support": 22
+        }
+      },
+      "confusion_matrix": [
+        [
+          101,
+          2
+        ],
+        [
+          0,
+          22
+        ]
+      ]
+    }
+  },
+  "other_videos": {
+    "eye_per_crop": {
+      "accuracy": 0.9361,
+      "macro_f1": 0.8362,
+      "per_class_metrics": {
+        "mata_terbuka": {
+          "precision": 0.9412,
+          "recall": 0.9882,
+          "f1_score": 0.9641,
+          "support": 29043
+        },
+        "mata_terpejam": {
+          "precision": 0.8835,
+          "recall": 0.5912,
+          "f1_score": 0.7084,
+          "support": 4388
+        }
+      },
+      "confusion_matrix": [
+        [
+          28701,
+          342
+        ],
+        [
+          1794,
+          2594
+        ]
+      ]
+    },
+    "mouth_per_crop": {
+      "accuracy": 0.9779,
+      "macro_f1": 0.8816,
+      "per_class_metrics": {
+        "tidak_menguap": {
+          "precision": 0.9817,
+          "recall": 0.9952,
+          "f1_score": 0.9884,
+          "support": 15889
+        },
+        "menguap": {
+          "precision": 0.8926,
+          "recall": 0.6845,
+          "f1_score": 0.7748,
+          "support": 935
+        }
+      },
+      "confusion_matrix": [
+        [
+          15812,
+          77
+        ],
+        [
+          295,
+          640
+        ]
+      ]
+    },
+    "eye_missed": 3489,
+    "mouth_missed": 809,
+    "eye_state_per_frame": {
+      "accuracy": 0.9404,
+      "macro_f1": 0.8594,
+      "per_class_metrics": {
+        "mata_terbuka": {
+          "precision": 0.9496,
+          "recall": 0.9832,
+          "f1_score": 0.9661,
+          "support": 14379
+        },
+        "mata_terpejam": {
+          "precision": 0.8622,
+          "recall": 0.6678,
+          "f1_score": 0.7527,
+          "support": 2258
+        }
+      },
+      "confusion_matrix": [
+        [
+          14138,
+          241
+        ],
+        [
+          750,
+          1508
+        ]
+      ]
+    },
+    "by_lux": {
+      "0": {
+        "eye": {
+          "accuracy": 0.8138,
+          "macro_f1": 0.6334,
+          "per_class_metrics": {
+            "mata_terbuka": {
+              "precision": 0.8042,
+              "recall": 0.9977,
+              "f1_score": 0.8906,
+              "support": 4789
+            },
+            "mata_terpejam": {
+              "precision": 0.9699,
+              "recall": 0.2334,
+              "f1_score": 0.3762,
+              "support": 1517
+            }
+          },
+          "confusion_matrix": [
+            [
+              4778,
+              11
+            ],
+            [
+              1163,
+              354
+            ]
+          ]
+        },
+        "mouth": {
+          "accuracy": 0.9488,
+          "macro_f1": 0.592,
+          "per_class_metrics": {
+            "tidak_menguap": {
+              "precision": 0.9485,
+              "recall": 1.0,
+              "f1_score": 0.9735,
+              "support": 3036
+            },
+            "menguap": {
+              "precision": 1.0,
+              "recall": 0.1176,
+              "f1_score": 0.2105,
+              "support": 187
+            }
+          },
+          "confusion_matrix": [
+            [
+              3036,
+              0
+            ],
+            [
+              165,
+              22
+            ]
+          ]
+        }
+      },
+      "86": {
+        "eye": {
+          "accuracy": 0.9746,
+          "macro_f1": 0.9343,
+          "per_class_metrics": {
+            "mata_terbuka": {
+              "precision": 0.9851,
+              "recall": 0.9864,
+              "f1_score": 0.9858,
+              "support": 6385
+            },
+            "mata_terpejam": {
+              "precision": 0.8875,
+              "recall": 0.8784,
+              "f1_score": 0.8829,
+              "support": 781
+            }
+          },
+          "confusion_matrix": [
+            [
+              6298,
+              87
+            ],
+            [
+              95,
+              686
+            ]
+          ]
+        },
+        "mouth": {
+          "accuracy": 0.9905,
+          "macro_f1": 0.9492,
+          "per_class_metrics": {
+            "tidak_menguap": {
+              "precision": 0.9936,
+              "recall": 0.9965,
+              "f1_score": 0.995,
+              "support": 3403
+            },
+            "menguap": {
+              "precision": 0.9298,
+              "recall": 0.8785,
+              "f1_score": 0.9034,
+              "support": 181
+            }
+          },
+          "confusion_matrix": [
+            [
+              3391,
+              12
+            ],
+            [
+              22,
+              159
+            ]
+          ]
+        }
+      },
+      "28": {
+        "eye": {
+          "accuracy": 0.9503,
+          "macro_f1": 0.9022,
+          "per_class_metrics": {
+            "mata_terbuka": {
+              "precision": 0.9807,
+              "recall": 0.961,
+              "f1_score": 0.9708,
+              "support": 1848
+            },
+            "mata_terpejam": {
+              "precision": 0.7882,
+              "recall": 0.8845,
+              "f1_score": 0.8336,
+              "support": 303
+            }
+          },
+          "confusion_matrix": [
+            [
+              1776,
+              72
+            ],
+            [
+              35,
+              268
+            ]
+          ]
+        },
+        "mouth": {
+          "accuracy": 0.9851,
+          "macro_f1": 0.9489,
+          "per_class_metrics": {
+            "tidak_menguap": {
+              "precision": 0.997,
+              "recall": 0.987,
+              "f1_score": 0.9919,
+              "support": 997
+            },
+            "menguap": {
+              "precision": 0.8556,
+              "recall": 0.9625,
+              "f1_score": 0.9059,
+              "support": 80
+            }
+          },
+          "confusion_matrix": [
+            [
+              984,
+              13
+            ],
+            [
+              3,
+              77
+            ]
+          ]
+        }
+      },
+      "45": {
+        "eye": {
+          "accuracy": 0.9571,
+          "macro_f1": 0.8706,
+          "per_class_metrics": {
+            "mata_terbuka": {
+              "precision": 0.9642,
+              "recall": 0.9889,
+              "f1_score": 0.9764,
+              "support": 7045
+            },
+            "mata_terpejam": {
+              "precision": 0.8754,
+              "recall": 0.6791,
+              "f1_score": 0.7648,
+              "support": 807
+            }
+          },
+          "confusion_matrix": [
+            [
+              6967,
+              78
+            ],
+            [
+              259,
+              548
+            ]
+          ]
+        },
+        "mouth": {
+          "accuracy": 0.9817,
+          "macro_f1": 0.9014,
+          "per_class_metrics": {
+            "tidak_menguap": {
+              "precision": 0.9859,
+              "recall": 0.9949,
+              "f1_score": 0.9904,
+              "support": 3731
+            },
+            "menguap": {
+              "precision": 0.8914,
+              "recall": 0.7464,
+              "f1_score": 0.8125,
+              "support": 209
+            }
+          },
+          "confusion_matrix": [
+            [
+              3712,
+              19
+            ],
+            [
+              53,
+              156
+            ]
+          ]
+        }
+      },
+      "615": {
+        "eye": {
+          "accuracy": 0.9663,
+          "macro_f1": 0.898,
+          "per_class_metrics": {
+            "mata_terbuka": {
+              "precision": 0.9735,
+              "recall": 0.9895,
+              "f1_score": 0.9814,
+              "support": 8976
+            },
+            "mata_terpejam": {
+              "precision": 0.887,
+              "recall": 0.7531,
+              "f1_score": 0.8146,
+              "support": 980
+            }
+          },
+          "confusion_matrix": [
+            [
+              8882,
+              94
+            ],
+            [
+              242,
+              738
+            ]
+          ]
+        },
+        "mouth": {
+          "accuracy": 0.983,
+          "macro_f1": 0.9164,
+          "per_class_metrics": {
+            "tidak_menguap": {
+              "precision": 0.989,
+              "recall": 0.993,
+              "f1_score": 0.991,
+              "support": 4722
+            },
+            "menguap": {
+              "precision": 0.8726,
+              "recall": 0.8129,
+              "f1_score": 0.8417,
+              "support": 278
+            }
+          },
+          "confusion_matrix": [
+            [
+              4689,
+              33
+            ],
+            [
+              52,
+              226
+            ]
+          ]
+        }
+      }
+    }
+  }
+}
