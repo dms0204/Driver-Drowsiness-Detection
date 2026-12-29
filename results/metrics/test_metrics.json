@@ -168,5 +168,9 @@
         ]
       ]
     }
+  },
+  "test_frames": {
+    "total": 137,
+    "near_training": 116
   }
 }

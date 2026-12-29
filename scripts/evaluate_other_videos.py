@@ -15,11 +15,12 @@ import pandas as pd
 import torch
 from torch.utils.data import DataLoader
 
-from src.config import (OTHER_VIDEOS_DIR, RESULTS_DIR, METRICS_DIR, EYE_CLASS_NAMES,
+from src.config import (OTHER_VIDEOS_DIR, METRICS_DIR, EYE_CLASS_NAMES,
                         MOUTH_CLASS_NAMES, MISSING_LABEL)
 from src.data.annotations import load_video_records
 from src.data.dataset import EyeDataset, MouthDataset
 from src.data.sequence import SequenceDataset
+from src.drowsiness import save_states
 from src.models.eye_cnn import EyeCNN
 from src.models.mouth_cnn import MouthCNN
 from src.models.cnn_gru import CNN_GRU
@@ -27,6 +28,7 @@ from src.models.fusion_mlp import FusionMLP
 from src.preprocessing.transforms import get_eye_transforms, get_mouth_transforms
 from src.evaluation.metrics import compute_classification_metrics
 from src.evaluation.inference import load_checkpoint, compare_eye_models, eye_comparison_table
+from src.evaluation.report import write_report
 from src.training.train_gru import SEQUENCE_LENGTH
 
 # Illuminance per recording batch, from other_testing_summary.pdf
@@ -112,6 +114,15 @@ def main():
     sequences = SequenceDataset(records, SEQUENCE_LENGTH)
     results = compare_eye_models(eye_ds, eye_p, sequences, fusion_model, gru_model, device)
 
+    # Per-frame states for evaluate_drowsiness.py: closed if either eye is closed, first mouth box
+    frame_eye, frame_mouth = {}, {}
+    for sample, p in zip(eye_ds.samples, eye_p):
+        key = (sample['subject'], int(sample['frame_num']))
+        frame_eye[key] = max(frame_eye.get(key, 0), p)
+    for sample, p in zip(mouth_ds.samples, mouth_p):
+        frame_mouth.setdefault((sample['subject'], int(sample['frame_num'])), p)
+    save_states("cnn", frame_eye, frame_mouth)
+
     # Per lighting condition
     groups = {}
     for ds, targets, preds, kind in ((eye_ds, eye_t, eye_p, 'eye'), (mouth_ds, mouth_t, mouth_p, 'mouth')):
@@ -131,45 +142,8 @@ def main():
         json.dump({'eye_cnn_per_crop': eye, 'mouth_cnn_per_crop': mouth,
                    'eye_state_per_frame': results, 'by_lux': by_lux}, f, indent=2)
 
-    known = {'mata_terbuka', 'mata_terpejam', 'tidak_menguap', 'menguap'}
-    skipped = sum(b['label'] not in known for j in df['boxes_json'] for b in json.loads(j))
-
-    def row(name, m, positive):
-        c = m['per_class_metrics'][positive]
-        return (f"| {name} | {sum(map(sum, m['confusion_matrix']))} | {m['accuracy']:.4f} | "
-                f"{m['macro_f1']:.4f} | {c['precision']:.4f} | {c['recall']:.4f} |")
-
-    closed = results['Eye CNN only (single frame)']['per_class_metrics']['mata_terpejam']['support']
-
-    report = [
-        "# Video Session Results (Approach A)\n",
-        f"{len(df)} frames from {df['subject'].nunique()} sessions. "
-        f"{skipped} boxes with unrecognised labels were skipped.\n",
-        "## Per box\n",
-        "Precision and recall are for the rare class (closed eyes, yawns).\n",
-        "| Model | Boxes | Accuracy | Macro F1 | Precision | Recall |",
-        "|---|---|---|---|---|---|",
-        row("Eye CNN", eye, 'mata_terpejam'),
-        row("Mouth CNN", mouth, 'menguap'),
-        "\n## Eye state per frame\n",
-        f"{len(sequences)} frames (the last frame of each {SEQUENCE_LENGTH}-frame window), "
-        f"{closed} with closed eyes.\n",
-        *eye_comparison_table(results),
-        "\n## Per box, by lighting\n",
-        "The lux values come from `other_testing_summary.pdf`.\n",
-        "| Lux | Model | Boxes | Accuracy | Macro F1 | Precision | Recall |",
-        "|---|---|---|---|---|---|---|",
-    ]
-    for lux, g in by_lux.items():
-        report.append(f"| {lux} " + row("Eye CNN", g['eye'], 'mata_terpejam'))
-        report.append(f"| {lux} " + row("Mouth CNN", g['mouth'], 'menguap'))
-    report.append("")
-
-    report_path = os.path.join(RESULTS_DIR, "other_videos_report.md")
-    with open(report_path, 'w', encoding='utf-8') as f:
-        f.write("\n".join(report))
-    print("\n".join(report))
-    print(f"Generated report: {report_path}")
+    print("\n".join(eye_comparison_table(results)))
+    write_report()
 
 
 if __name__ == "__main__":

@@ -6,17 +6,17 @@ Setup and commands are in [README.md](README.md). All results are in [report.md]
 
 Detect driver drowsiness from camera frames, using two visible signs: closed eyes and yawning.
 
-- **Today:** the models find the state of the eyes (open / closed) and the mouth (yawning / not yawning) in each frame.
-- **Not yet:** they do not combine these states over time into a "drowsy" or "alert" decision.
+- **Step 1:** find the state of the eyes (open / closed) and the mouth (yawning / not yawning) in each frame.
+- **Step 2:** combine these states over time into a "drowsy" or "alert" decision.
 - **Main difficulties:** the dataset labels eyes and mouths but not drowsiness, few closed eyes and yawns, only three people in the training data, and poor results in the dark.
 
 ### Questions to decide
 
 | # | Question | Current state |
 |---|---|---|
-| 1 | What counts as "drowsy"? | Demo rule only: eyes closed for 5 consecutive frames |
-| 2 | How do we check that decision? | Needs labelled examples |
-| 3 | Which model do we use: the CNNs, YOLO11n or a larger YOLO? | CNNs and YOLO11n are about equal overall; YOLO11s is being compared |
+| 1 | Which thresholds make a driver "drowsy"? | Starting values in section 7, chosen by hand and not tuned |
+| 2 | Is the decision right? | Not known until people label the 47 video sessions; the labelling tool is ready |
+| 3 | Which model do we use: the CNNs, YOLO11n or a larger YOLO? | Open. All are about equal per frame. The CNNs miss fewer drowsy videos, YOLO raises fewer false alarms, and YOLO11s adds little over YOLO11n |
 | 4 | Which is worse: a missed closed eye or a false alarm? | Open. It decides YOLO's confidence threshold, now 0.25 (the default) |
 | 5 | How do we improve results in the dark: more data or stronger augmentation? | Open |
 | 6 | Do we train on some `other_testing` sessions? | Kept as an external check only |
@@ -73,13 +73,13 @@ frame + eye and mouth boxes
 
 Training and evaluation use the annotated boxes. On a raw image, `FaceDetector` (`src/preprocessing/face_detector.py`) finds the face with YuNet and derives the eye and mouth boxes from its landmarks.
 
-## 4. Build Approach B: YOLO11n
+## 4. Build Approach B: YOLO11
 
 ```
-full frame (640) → YOLO11n → boxes: eye_open, eye_closed, mouth_closed, mouth_open
+full frame (640) → YOLO11 → boxes: eye_open, eye_closed, mouth_closed, mouth_open
 ```
 
-All steps are in `src/main.ipynb`:
+All steps for YOLO11n are in `src/main.ipynb`. `scripts/train_yolo.py` trains other sizes the same way.
 
 1. **Convert the data** to YOLO format in `yolo_dataset/`, with the same split and test set as Approach A.
 2. **Train** from the pretrained `yolo11n.pt`: image size 640, batch size 16, up to 20 epochs, early stopping after 10 epochs without improvement.
@@ -96,17 +96,29 @@ Both are scored on the same frames with the same metric code (`src/evaluation/`)
 
 ## 6. Compare YOLO Models
 
-Not done yet. Train YOLO11s with the same data, split and settings as YOLO11n, so that only the model size differs. Then compare:
+Train YOLO11s with the same data, split and settings as YOLO11n, so that only the model size differs. Then compare:
 
 1. **Quality:** macro F1 and closed-eye recall on the test set and the videos.
 2. **Cost:** number of parameters, file size, training time and prediction time per image.
 
-## 7. Build the Drowsiness Decision
+Result: the two score the same per frame on the videos (macro F1 0.859 for YOLO11n, 0.861 for YOLO11s). YOLO11s finds slightly more of the 38 drowsy videos (29 against 27) but takes 2.3 times as long per image.
 
-Not built yet. This part depends on questions 1 to 4.
+## 7. Build the Drowsiness Decision
 
 ```
 eye and mouth states per frame → drowsiness rule over time → drowsy / alert
 ```
 
-`src/main.ipynb` only tries a simple rule (5 consecutive closed-eye frames → drowsy) on one person's training frames. Without drowsiness labels, we cannot measure how often that rule is right.
+1. **Apply the rule** (`src/drowsiness.py`). It uses only the current and earlier frames, and measures time in seconds, not frames. The driver is drowsy if any of these is true:
+
+   | Sign | Threshold |
+   |---|---|
+   | Eyes closed without a break | 2 s or longer |
+   | Share of the last 60 s with closed eyes (PERCLOS) | 15% or more, after at least 30 s of video |
+   | Yawns of at least 1 s in the last 60 s | 2 or more |
+
+2. **Check the models** (`scripts/evaluate_drowsiness.py`). Compare the decisions from each model's states with the decisions from the annotated states. This shows how much a model's mistakes change the decision.
+3. **Label the videos** (`scripts/label_drowsiness.py`). A person watches each of the 47 one-minute sessions and marks it as drowsy, alert or unsure in `data_splits/drowsiness_labels.csv`. Best done by two people separately, before they see any decision of the rule. **Not done yet.**
+4. **Check the rule itself.** Run `scripts/evaluate_drowsiness.py` again to compare it with those labels. If thresholds are then tuned, keep some sessions aside to test them.
+
+The drivers in the videos may be acting, so even good scores there would not prove that the rule works on a real tired driver.

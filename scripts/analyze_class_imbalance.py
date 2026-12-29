@@ -1,10 +1,8 @@
 import os
 import pandas as pd
-import json
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TRAIN_CSV = os.path.join(PROJECT_ROOT, "data_splits", "train.csv")
-RESULTS_DIR = os.path.join(PROJECT_ROOT, "results")
 
 def main():
     if not os.path.exists(TRAIN_CSV):
@@ -42,10 +40,7 @@ def main():
         f"\nImbalance: {open_eyes / closed_eyes:.1f} to 1 for eyes, {no_yawn / yawn:.1f} to 1 for mouths.\n",
     ]
 
-    report_path = os.path.join(RESULTS_DIR, "class_imbalance_report.md")
-    with open(report_path, 'w', encoding='utf-8') as f:
-        f.write("\n".join(report_md))
-    print(f"Generated class imbalance report: {report_path}")
+    print("\n".join(report_md))
 
 if __name__ == "__main__":
     main()

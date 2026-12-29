@@ -1,0 +1,197 @@
+{
+  "rule": {
+    "window": 60.0,
+    "min_history": 30.0,
+    "long_closure": 2.0,
+    "closed_share": 0.15,
+    "yawns": 2,
+    "min_yawn": 1.0,
+    "max_gap": 0.35
+  },
+  "annotated": {
+    "sessions": 47,
+    "drowsy_sessions": 38,
+    "sessions_by_reason": {
+      "long closure": 19,
+      "yawns": 21,
+      "closed share": 26
+    }
+  },
+  "models": {
+    "cnn": {
+      "per_frame": {
+        "accuracy": 0.902,
+        "macro_f1": 0.8795,
+        "per_class_metrics": {
+          "alert": {
+            "precision": 0.9432,
+            "recall": 0.9202,
+            "f1_score": 0.9315,
+            "support": 12208
+          },
+          "drowsy": {
+            "precision": 0.8025,
+            "recall": 0.8539,
+            "f1_score": 0.8274,
+            "support": 4634
+          }
+        },
+        "confusion_matrix": [
+          [
+            11234,
+            974
+          ],
+          [
+            677,
+            3957
+          ]
+        ]
+      },
+      "per_session": {
+        "accuracy": 0.8085,
+        "macro_f1": 0.7241,
+        "per_class_metrics": {
+          "alert": {
+            "precision": 0.5,
+            "recall": 0.6667,
+            "f1_score": 0.5714,
+            "support": 9
+          },
+          "drowsy": {
+            "precision": 0.9143,
+            "recall": 0.8421,
+            "f1_score": 0.8767,
+            "support": 38
+          }
+        },
+        "confusion_matrix": [
+          [
+            6,
+            3
+          ],
+          [
+            6,
+            32
+          ]
+        ]
+      }
+    },
+    "yolo11n": {
+      "per_frame": {
+        "accuracy": 0.8418,
+        "macro_f1": 0.7791,
+        "per_class_metrics": {
+          "alert": {
+            "precision": 0.8507,
+            "recall": 0.9481,
+            "f1_score": 0.8968,
+            "support": 12208
+          },
+          "drowsy": {
+            "precision": 0.8041,
+            "recall": 0.5617,
+            "f1_score": 0.6614,
+            "support": 4634
+          }
+        },
+        "confusion_matrix": [
+          [
+            11574,
+            634
+          ],
+          [
+            2031,
+            2603
+          ]
+        ]
+      },
+      "per_session": {
+        "accuracy": 0.766,
+        "macro_f1": 0.7257,
+        "per_class_metrics": {
+          "alert": {
+            "precision": 0.45,
+            "recall": 1.0,
+            "f1_score": 0.6207,
+            "support": 9
+          },
+          "drowsy": {
+            "precision": 1.0,
+            "recall": 0.7105,
+            "f1_score": 0.8308,
+            "support": 38
+          }
+        },
+        "confusion_matrix": [
+          [
+            9,
+            0
+          ],
+          [
+            11,
+            27
+          ]
+        ]
+      }
+    },
+    "yolo11s": {
+      "per_frame": {
+        "accuracy": 0.8736,
+        "macro_f1": 0.8301,
+        "per_class_metrics": {
+          "alert": {
+            "precision": 0.883,
+            "recall": 0.9518,
+            "f1_score": 0.9161,
+            "support": 12208
+          },
+          "drowsy": {
+            "precision": 0.8403,
+            "recall": 0.6677,
+            "f1_score": 0.7441,
+            "support": 4634
+          }
+        },
+        "confusion_matrix": [
+          [
+            11620,
+            588
+          ],
+          [
+            1540,
+            3094
+          ]
+        ]
+      },
+      "per_session": {
+        "accuracy": 0.8085,
+        "macro_f1": 0.7662,
+        "per_class_metrics": {
+          "alert": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1_score": 0.6667,
+            "support": 9
+          },
+          "drowsy": {
+            "precision": 1.0,
+            "recall": 0.7632,
+            "f1_score": 0.8657,
+            "support": 38
+          }
+        },
+        "confusion_matrix": [
+          [
+            9,
+            0
+          ],
+          [
+            9,
+            29
+          ]
+        ]
+      }
+    }
+  },
+  "people": null
+}

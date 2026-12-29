@@ -1,0 +1,12 @@
+{
+  "note": "Recorded by hand. No script in the repository regenerates these numbers.",
+  "seeds": {"runs": 5, "macro_f1_min": 0.91, "macro_f1_max": 0.94, "macro_f1_mean": 0.923},
+  "face_detector": [
+    {"set": "Validation", "frames": 113, "face_found": 113, "eye_overlap_pct": 99.6, "mouth_overlap_pct": 100,
+     "eye_macro_f1": [1.0, 0.98], "mouth_macro_f1": [0.984, 1.0]},
+    {"set": "Test", "frames": 137, "face_found": 137, "eye_overlap_pct": 100, "mouth_overlap_pct": 100,
+     "eye_macro_f1": [0.938, 0.937], "mouth_macro_f1": [0.978, 0.978]},
+    {"set": "Every 10th video frame", "frames": 1685, "face_found": 1684, "eye_overlap_pct": 95.3,
+     "mouth_overlap_pct": 80.7, "eye_macro_f1": [0.844, 0.828], "mouth_macro_f1": [0.864, 0.857]}
+  ]
+}

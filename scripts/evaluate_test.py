@@ -13,7 +13,7 @@ import json
 import pandas as pd
 import torch
 
-from src.config import (TEST_DIR, SPLITS_DIR, RESULTS_DIR, METRICS_DIR,
+from src.config import (TEST_DIR, SPLITS_DIR, METRICS_DIR,
                         EYE_CLASS_NAMES, MOUTH_CLASS_NAMES)
 from src.data.annotations import load_frame_records
 from src.data.dataset import EyeDataset, MouthDataset
@@ -27,6 +27,7 @@ from src.preprocessing.transforms import get_eye_transforms, get_mouth_transform
 from src.evaluation.metrics import compute_classification_metrics
 from src.evaluation.inference import (load_checkpoint, predict_crops, compare_eye_models,
                                       eye_comparison_table)
+from src.evaluation.report import write_report
 from src.training.train_gru import SEQUENCE_LENGTH
 
 
@@ -66,47 +67,13 @@ def main():
     test_seq = SequenceDataset(records, SEQUENCE_LENGTH)
     results = compare_eye_models(eye_ds, eye_preds, test_seq, fusion_model, gru_model, device)
 
+    near = sum(gap <= 5 for gap in nearest_train_gaps(test_df))
     with open(os.path.join(METRICS_DIR, "test_metrics.json"), 'w', encoding='utf-8') as f:
-        json.dump({'eye_cnn_per_crop': eye, 'mouth_cnn_per_crop': mouth,
-                   'eye_state_per_frame': results}, f, indent=2)
+        json.dump({'eye_cnn_per_crop': eye, 'mouth_cnn_per_crop': mouth, 'eye_state_per_frame': results,
+                   'test_frames': {'total': len(test_df), 'near_training': near}}, f, indent=2)
 
-    gaps = nearest_train_gaps(test_df)
-    close = sum(g <= 5 for g in gaps)
-    spans = sorted(s['frame_numbers'][-1] - s['frame_numbers'][0] for s in test_seq.sequences)
-
-    def row(name, m, positive):
-        c = m['per_class_metrics'][positive]
-        return (f"| {name} | {sum(map(sum, m['confusion_matrix']))} | {m['accuracy']:.4f} | "
-                f"{m['macro_f1']:.4f} | {c['precision']:.4f} | {c['recall']:.4f} | "
-                f"`{m['confusion_matrix']}` |")
-
-    closed = results['Eye CNN only (single frame)']['per_class_metrics']['mata_terpejam']['support']
-
-    report = [
-        "# Test Set Results (Approach A)\n",
-        f"{len(test_df)} frames.\n",
-        "## Per box\n",
-        "Precision and recall are for the rare class (closed eyes, yawns).\n",
-        "| Model | Boxes | Accuracy | Macro F1 | Precision | Recall | Confusion Matrix |",
-        "|---|---|---|---|---|---|---|",
-        row("Eye CNN", eye, 'mata_terpejam'),
-        row("Mouth CNN", mouth, 'menguap'),
-        "\n## Eye state per frame\n",
-        f"{len(test_seq)} frames (the last frame of each {SEQUENCE_LENGTH}-frame window), "
-        f"{closed} with closed eyes.\n",
-        *eye_comparison_table(results),
-        "\n## Notes\n",
-        f"- {close} of {len(test_df)} test frames ({100 * close / len(test_df):.0f}%) are within 5 frame "
-        "numbers of a training or validation frame of the same subject.",
-        f"- Half of the {SEQUENCE_LENGTH}-frame windows span {spans[len(spans) // 2]} frame numbers or more, "
-        "much longer than in training. This may hurt the GRU.",
-        "",
-    ]
-    report_path = os.path.join(RESULTS_DIR, "test_report.md")
-    with open(report_path, 'w', encoding='utf-8') as f:
-        f.write("\n".join(report))
-    print("\n".join(report))
-    print(f"Generated test report: {report_path}")
+    print("\n".join(eye_comparison_table(results)))
+    write_report()
 
 
 if __name__ == "__main__":

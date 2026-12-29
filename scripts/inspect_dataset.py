@@ -9,7 +9,7 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
-from src.config import TRAIN_DIR, TEST_DIR, RESULTS_DIR
+from src.config import TRAIN_DIR, TEST_DIR
 
 def compute_md5(filepath):
     hasher = hashlib.md5()
@@ -191,8 +191,6 @@ def generate_markdown_report(data, title):
     return "\n".join(md)
 
 def main():
-    os.makedirs(RESULTS_DIR, exist_ok=True)
-    
     print("Starting dataset inspection...")
     train_report_data = inspect_dataset_directory(TRAIN_DIR, "Training Dataset")
     test_report_data = inspect_dataset_directory(TEST_DIR, "Testing Dataset")
@@ -200,16 +198,7 @@ def main():
     train_md = generate_markdown_report(train_report_data, "Training Folder Inspection (Train + Validation)")
     test_md = generate_markdown_report(test_report_data, "Test Folder Inspection")
     
-    train_report_path = os.path.join(RESULTS_DIR, "dataset_report.md")
-    test_report_path = os.path.join(RESULTS_DIR, "test_dataset_report.md")
-    
-    with open(train_report_path, "w", encoding="utf-8") as f:
-        f.write(train_md)
-    print(f"Generated report: {train_report_path}")
-    
-    with open(test_report_path, "w", encoding="utf-8") as f:
-        f.write(test_md)
-    print(f"Generated report: {test_report_path}")
+    print(f"\n{train_md}\n{test_md}")
 
 if __name__ == "__main__":
     main()

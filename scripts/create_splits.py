@@ -8,11 +8,10 @@ if PROJECT_ROOT not in sys.path:
 import pandas as pd
 from collections import defaultdict
 
-from src.config import TRAIN_DIR, SPLITS_DIR, RESULTS_DIR
+from src.config import TRAIN_DIR, SPLITS_DIR
 from src.data.annotations import load_frame_records
 
 os.makedirs(SPLITS_DIR, exist_ok=True)
-os.makedirs(RESULTS_DIR, exist_ok=True)
 
 def main():
     print("Reading training bounding boxes...")
@@ -55,7 +54,7 @@ def main():
     print(f"\nSaved Train split: {train_csv_path} ({len(train_df)} samples)")
     print(f"Saved Validation split: {val_csv_path} ({len(val_df)} samples)")
 
-    # 3. Class Counts for Report
+    # 3. Class counts
     def get_class_counts(df):
         return {
             'mata_terbuka': int(df['mata_terbuka_count'].sum()),
@@ -67,7 +66,7 @@ def main():
     train_classes = get_class_counts(train_df)
     val_classes = get_class_counts(val_df)
     
-    # 4. Generate split_report.md
+    # 4. Summary
     total = len(train_df) + len(val_df)
     subjects = list(subject_records)
 
@@ -93,10 +92,7 @@ def main():
         report_md.append(f"| `{cls}` | {t_cnt} | {v_cnt} | {share:.1f}% |")
     report_md.append("")
 
-    split_report_path = os.path.join(RESULTS_DIR, "split_report.md")
-    with open(split_report_path, 'w', encoding='utf-8') as f:
-        f.write("\n".join(report_md))
-    print(f"Generated split report: {split_report_path}")
+    print("\n" + "\n".join(report_md))
 
 if __name__ == "__main__":
     main()

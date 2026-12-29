@@ -2,8 +2,9 @@ __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 .venv/
-# Approach B (src/main.ipynb): generated YOLO-format dataset copy, downloaded pretrained
-# weights and Ultralytics val/predict output
+# Approach B: generated YOLO-format dataset copy, downloaded pretrained
+# weights, last-epoch weights (best.pt is the one used) and Ultralytics val/predict output
 yolo_dataset/
-yolo11n.pt
+/yolo*.pt
+runs/*/weights/last.pt
 runs/detect/
