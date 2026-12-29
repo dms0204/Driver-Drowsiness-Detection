@@ -13,7 +13,7 @@ YOLO_CLASSES = {
     'mouth_closed': ('mouth', 0),
     'mouth_open': ('mouth', 1),
 }
-# Same overlap threshold used to compare FaceDetector boxes with the annotations (PLAN.md)
+# Same overlap threshold used to compare FaceDetector boxes with the annotations (report.md)
 IOU_THRESHOLD = 0.5
 
 

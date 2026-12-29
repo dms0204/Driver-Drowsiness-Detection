@@ -80,30 +80,32 @@ def main():
                 f"{m['macro_f1']:.4f} | {c['precision']:.4f} | {c['recall']:.4f} | "
                 f"`{m['confusion_matrix']}` |")
 
+    closed = results['Eye CNN only (single frame)']['per_class_metrics']['mata_terpejam']['support']
+
     report = [
-        "# Final Test Set Evaluation\n",
-        f"Test folder: `{TEST_DIR}` ({len(test_df)} frames). No training or tuning used these images.\n",
-        "## 1. CNNs (per ROI crop)\n",
-        "| Model | Crops | Accuracy | Macro F1 | Minority Precision | Minority Recall | Confusion Matrix |",
+        "# Test Set Results (Approach A)\n",
+        f"{len(test_df)} frames.\n",
+        "## Per box\n",
+        "Precision and recall are for the rare class (closed eyes, yawns).\n",
+        "| Model | Boxes | Accuracy | Macro F1 | Precision | Recall | Confusion Matrix |",
         "|---|---|---|---|---|---|---|",
-        row("Eye CNN (minority = closed)", eye, 'mata_terpejam'),
-        row("Mouth CNN (minority = yawn)", mouth, 'menguap'),
-        "\n## 2. Eye State per Frame (same frames for every model)\n",
-        f"{len(test_seq)} frames: the last frame of each T={SEQUENCE_LENGTH} window.\n",
+        row("Eye CNN", eye, 'mata_terpejam'),
+        row("Mouth CNN", mouth, 'menguap'),
+        "\n## Eye state per frame\n",
+        f"{len(test_seq)} frames (the last frame of each {SEQUENCE_LENGTH}-frame window), "
+        f"{closed} with closed eyes.\n",
         *eye_comparison_table(results),
-        "\n## 3. How Much to Trust These Numbers\n",
-        f"- **Not an independent test.** {close} of {len(test_df)} test frames "
-        f"({100 * close / len(test_df):.0f}%) are within 5 frame numbers of a train/val frame of "
-        "the same subject. The images are near-duplicates of data the models learned from.",
-        "- **Same three drivers** as training. Performance on a new driver is unknown.",
-        f"- **Different time scale for the GRU.** Test frames are sparse: the median window spans "
-        f"{spans[len(spans) // 2]} frame numbers, well beyond typical training windows.",
+        "\n## Notes\n",
+        f"- {close} of {len(test_df)} test frames ({100 * close / len(test_df):.0f}%) are within 5 frame "
+        "numbers of a training or validation frame of the same subject.",
+        f"- Half of the {SEQUENCE_LENGTH}-frame windows span {spans[len(spans) // 2]} frame numbers or more, "
+        "much longer than in training. This may hurt the GRU.",
         "",
     ]
     report_path = os.path.join(RESULTS_DIR, "test_report.md")
     with open(report_path, 'w', encoding='utf-8') as f:
         f.write("\n".join(report))
-    print("\n".join(report[3:]))
+    print("\n".join(report))
     print(f"Generated test report: {report_path}")
 
 

@@ -139,36 +139,36 @@ def main():
         return (f"| {name} | {sum(map(sum, m['confusion_matrix']))} | {m['accuracy']:.4f} | "
                 f"{m['macro_f1']:.4f} | {c['precision']:.4f} | {c['recall']:.4f} |")
 
-    header = ["| Model | Crops | Accuracy | Macro F1 | Minority Precision | Minority Recall |",
-              "|---|---|---|---|---|---|"]
+    closed = results['Eye CNN only (single frame)']['per_class_metrics']['mata_terpejam']['support']
+
     report = [
-        "# Evaluation on Extra Video Sessions\n",
-        f"{len(df)} annotated frames from {df['subject'].nunique()} sessions in `{OTHER_VIDEOS_DIR}`. "
-        "No training, tuning or checkpoint selection used them. "
+        "# Video Session Results (Approach A)\n",
+        f"{len(df)} frames from {df['subject'].nunique()} sessions. "
         f"{skipped} boxes with unrecognised labels were skipped.\n",
-        "Eye and mouth regions come from the ground-truth boxes, so face/ROI detection errors "
-        "are NOT included.\n",
-        "## 1. CNNs (per ROI crop)\n",
-        *header,
-        row("Eye CNN (minority = closed)", eye, 'mata_terpejam'),
-        row("Mouth CNN (minority = yawn)", mouth, 'menguap'),
-        "\n## 2. Eye State per Frame (same frames for every model)\n",
-        f"{len(sequences)} frames: the last frame of each T={SEQUENCE_LENGTH} window.\n",
+        "## Per box\n",
+        "Precision and recall are for the rare class (closed eyes, yawns).\n",
+        "| Model | Boxes | Accuracy | Macro F1 | Precision | Recall |",
+        "|---|---|---|---|---|---|",
+        row("Eye CNN", eye, 'mata_terpejam'),
+        row("Mouth CNN", mouth, 'menguap'),
+        "\n## Eye state per frame\n",
+        f"{len(sequences)} frames (the last frame of each {SEQUENCE_LENGTH}-frame window), "
+        f"{closed} with closed eyes.\n",
         *eye_comparison_table(results),
-        "\n## 3. CNNs by Lighting\n",
-        "| Lux | Model | Crops | Accuracy | Macro F1 | Minority Precision | Minority Recall |",
+        "\n## Per box, by lighting\n",
+        "The lux values come from `other_testing_summary.pdf`.\n",
+        "| Lux | Model | Boxes | Accuracy | Macro F1 | Precision | Recall |",
         "|---|---|---|---|---|---|---|",
     ]
     for lux, g in by_lux.items():
-        report.append(f"| {lux} " + row("Eye", g['eye'], 'mata_terpejam'))
-        report.append(f"| {lux} " + row("Mouth", g['mouth'], 'menguap'))
-    report.append("\nWhether any of these recordings show the three training subjects is not "
-                  "documented in the dataset files.\n")
+        report.append(f"| {lux} " + row("Eye CNN", g['eye'], 'mata_terpejam'))
+        report.append(f"| {lux} " + row("Mouth CNN", g['mouth'], 'menguap'))
+    report.append("")
 
     report_path = os.path.join(RESULTS_DIR, "other_videos_report.md")
     with open(report_path, 'w', encoding='utf-8') as f:
         f.write("\n".join(report))
-    print("\n".join(report[3:]))
+    print("\n".join(report))
     print(f"Generated report: {report_path}")
 
 

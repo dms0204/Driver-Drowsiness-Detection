@@ -1,60 +1,34 @@
-# Phase 2 — Test Dataset Inspection Report
+# Test Folder Inspection
 
-**Dataset Location**: `D:\Annotated Drowsiness Detection Dataset Captured Us\modelling\testing\testing`
+| Check | Result |
+|---|---|
+| Images | 137 |
+| Image sizes | 640x480 (137) |
+| Corrupt images | 0 |
+| Duplicate images | 0 |
+| Images without annotations | 0 |
+| Boxes outside the image | 0 |
 
-**Inspection Status**: Completed with 0 corrupt images.
+## Boxes per label
 
-## 1. Executive Summary & File Inventory
-
-- **Total Files in Folder**: 139
-- **Total Images**: 137
-- **File Formats**: {'.labels': 2, '.jpg': 137}
-- **Image Dimensions**: {(640, 480): 137} (width, height); modes: {'RGB': 137}
-- **Corrupted Images Count**: 0
-- **Duplicate Images Count**: 0
-
-## 2. Annotation & ROI Label Analysis
-
-- **Annotation Format**: JSON (`bounding_boxes.labels` & `info.labels`)
-- **Total Bounding Box Entries**: 137
-- **`info.labels` Registered Files**: 137
-- **Missing Bounding Box Keys**: 0
-- **Out of Bounds Bounding Boxes**: 0
-
-### ROI Label Counts:
-
-| Label Name | Indonesian Name | Count | Description |
-|---|---|---|---|
-| `mata_terbuka` | Open Eyes | 225 | Eye ROI - Open state |
-| `tidak_menguap` | No Yawning | 124 | Mouth ROI - Normal state |
-| `mata_terpejam` | Closed Eyes | 49 | Eye ROI - Closed state |
-| `menguap` | Yawning | 12 | Mouth ROI - Yawning state |
-
-### Bounding Boxes per Image Distribution:
-
-| Boxes per Image | Image Count | Percentage |
+| Label | Meaning | Boxes |
 |---|---|---|
-| 2 boxes | 1 | 0.73% |
-| 3 boxes | 136 | 99.27% |
+| `mata_terbuka` | eyes open | 225 |
+| `tidak_menguap` | not yawning | 124 |
+| `mata_terpejam` | eyes closed | 49 |
+| `menguap` | yawning | 12 |
 
-> [!NOTE]
-> Images with 3 boxes contain 2 eye ROIs (`mata_terbuka` / `mata_terpejam`) and 1 mouth ROI (`tidak_menguap` / `menguap`). Images with 2 boxes miss one ROI due to extreme angle or occlusion.
+## Boxes per image
 
-## 3. Subject & Frame Sequence Analysis
+| Boxes | Images |
+|---|---|
+| 2 | 1 |
+| 3 | 136 |
 
-- **Identified Subject IDs**: `['dhilah', 'uzan', 'nugro']` (3 total subjects)
+## Frames per subject
 
-### Subject Frame Statistics:
-
-| Subject ID | Total Frames | Frame ID Range | Primary Step Sizes (Frame Diffs) |
+| Subject | Frames | Frame numbers | Most common gaps between frames |
 |---|---|---|---|
-| `dhilah` | 42 | [5, 1530] | step 30 (9x), step 25 (7x), step 60 (4x), step 40 (3x) |
-| `uzan` | 44 | [10, 1750] | step 25 (10x), step 35 (6x), step 50 (5x), step 30 (4x) |
-| `nugro` | 51 | [20, 1760] | step 30 (7x), step 25 (7x), step 35 (6x), step 20 (5x) |
-
-## 4. Temporal Sequence Reconstruction Feasibility for GRU
-
-### Test Dataset Temporal & Isolation Assessment:
-- **Subject Isolation**: Test set shares the exact same 3 subjects (`dhilah`, `uzan`, `nugro`) as the training set, indicating that the dataset was split at the video frame level.
-- **Test Isolation Protocol**: The test dataset will remain 100% untouched during CNN training, feature extraction, class weight calculations, hyperparameter tuning, and threshold selection.
-- **Sequence Evaluation**: Test sequences will be evaluated independently using trained CNN-GRU pipelines.
+| `dhilah` | 42 | 5 to 1530 | 30 (9x), 25 (7x), 60 (4x), 40 (3x) |
+| `uzan` | 44 | 10 to 1750 | 25 (10x), 35 (6x), 50 (5x), 30 (4x) |
+| `nugro` | 51 | 20 to 1760 | 30 (7x), 25 (7x), 35 (6x), 20 (5x) |

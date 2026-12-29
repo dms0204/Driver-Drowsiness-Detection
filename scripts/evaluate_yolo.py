@@ -1,7 +1,7 @@
 """
 Evaluates the YOLO11n detector (Approach B) on the test set and on the extra video sessions,
-on the same boxes and frames as Approach A, and puts both side by side.
-Run after src/main.ipynb (training), evaluate_test.py and evaluate_other_videos.py.
+on the same boxes and frames as Approach A.
+Run after src/main.ipynb (training) and evaluate_other_videos.py.
 Takes about half an hour on a CPU. Needs `ultralytics`.
 """
 import os
@@ -19,13 +19,12 @@ from ultralytics import YOLO
 from src.config import (TEST_DIR, OTHER_VIDEOS_DIR, RESULTS_DIR, METRICS_DIR, YOLO_WEIGHTS,
                         EYE_CLASS_NAMES, MOUTH_CLASS_NAMES)
 from src.data.annotations import load_frame_records, load_video_records
-from src.evaluation.inference import eye_comparison_table
 from src.evaluation.metrics import compute_classification_metrics
 from src.evaluation.yolo import detect, score, evaluation_frames, IOU_THRESHOLD
 from src.training.train_gru import SEQUENCE_LENGTH
 from scripts.evaluate_other_videos import lux_of
 
-YOLO_NAME = 'YOLO11n (detected boxes)'
+A_METRICS = os.path.join(METRICS_DIR, "other_videos_metrics.json")
 
 
 def evaluate(model, records):
@@ -57,32 +56,22 @@ def by_lux(s):
             for lux, g in groups.items()}
 
 
-def crop_row(name, m, positive, missed=None):
+def box_row(name, m, positive, missed):
     c = m['per_class_metrics'][positive]
-    crops = sum(map(sum, m['confusion_matrix']))
-    missed = '-' if missed is None else f"{missed} ({100 * missed / crops:.1f}%)"
-    return (f"| {name} | {crops} | {m['accuracy']:.4f} | {m['macro_f1']:.4f} | "
-            f"{c['precision']:.4f} | {c['recall']:.4f} | {missed} |")
+    boxes = sum(map(sum, m['confusion_matrix']))
+    return (f"| {name} | {boxes} | {m['accuracy']:.4f} | {m['macro_f1']:.4f} | {c['precision']:.4f} | "
+            f"{c['recall']:.4f} | {missed} ({100 * missed / boxes:.1f}%) |")
 
 
-CROP_HEADER = ["| Model | Crops | Accuracy | Macro F1 | Minority Precision | Minority Recall | Boxes not found |",
-               "|---|---|---|---|---|---|---|"]
+def frame_row(name, m):
+    c = m['per_class_metrics']['mata_terpejam']
+    cm = m['confusion_matrix']
+    return (f"| {name} | {m['accuracy']:.4f} | {m['macro_f1']:.4f} | {c['precision']:.4f} | "
+            f"{c['recall']:.4f} | {c['f1_score']:.4f} | {cm[0][1] + cm[1][0]} / {sum(map(sum, cm))} |")
 
 
-def section(title, n_frames, yolo, ref):
-    return [
-        f"## {title}\n",
-        f"{n_frames} frames.\n",
-        "### Per annotated box\n",
-        *CROP_HEADER,
-        crop_row("Eye CNN (A)", ref['eye_cnn_per_crop'], 'mata_terpejam'),
-        crop_row(f"Eye: {YOLO_NAME}", yolo['eye_per_crop'], 'mata_terpejam', yolo['eye_missed']),
-        crop_row("Mouth CNN (A)", ref['mouth_cnn_per_crop'], 'menguap'),
-        crop_row(f"Mouth: {YOLO_NAME}", yolo['mouth_per_crop'], 'menguap', yolo['mouth_missed']),
-        "\n### Eye state per frame (same frames for every model)\n",
-        *eye_comparison_table({**ref['eye_state_per_frame'], YOLO_NAME: yolo['eye_state_per_frame']}),
-        "",
-    ]
+def lux_cell(m, positive):
+    return f"{m['macro_f1']:.4f} ({m['per_class_metrics'][positive]['recall']:.2f})"
 
 
 def main():
@@ -90,13 +79,10 @@ def main():
         raise FileNotFoundError(f"{YOLO_WEIGHTS} not found. Train it with src/main.ipynb first.")
     model = YOLO(YOLO_WEIGHTS)
 
-    refs = {}
-    for name in ("test_metrics.json", "other_videos_metrics.json"):
-        path = os.path.join(METRICS_DIR, name)
-        if not os.path.exists(path):
-            raise FileNotFoundError(f"{path} not found. Run evaluate_test.py and evaluate_other_videos.py first.")
-        with open(path, encoding='utf-8') as f:
-            refs[name] = json.load(f)
+    if not os.path.exists(A_METRICS):
+        raise FileNotFoundError(f"{A_METRICS} not found. Run evaluate_other_videos.py first.")
+    with open(A_METRICS, encoding='utf-8') as f:
+        a_lux = json.load(f)['by_lux']
 
     test_records = load_frame_records(TEST_DIR)
     print(f"Test set: {len(test_records)} frames")
@@ -110,30 +96,36 @@ def main():
     with open(os.path.join(METRICS_DIR, "yolo_metrics.json"), 'w', encoding='utf-8') as f:
         json.dump({'test': test, 'other_videos': videos}, f, indent=2)
 
-    ref_lux = refs["other_videos_metrics.json"]['by_lux']
+    b_lux = videos['by_lux']
     lux_rows = []
-    for lux in sorted(videos['by_lux'], key=lambda k: (k == 'None', float(k) if k != 'None' else 0)):
-        for region, positive in (('eye', 'mata_terpejam'), ('mouth', 'menguap')):
-            for name, m in (("A", ref_lux[lux][region]), ("B", videos['by_lux'][lux][region])):
-                c = m['per_class_metrics'][positive]
-                lux_rows.append(f"| {lux} | {region} | {name} | {sum(map(sum, m['confusion_matrix']))} | "
-                                f"{m['macro_f1']:.4f} | {c['recall']:.4f} |")
+    for lux in sorted(b_lux, key=lambda k: (k == 'None', float(k) if k != 'None' else 0)):
+        cells = [lux_cell(m[lux][region], positive)
+                 for region, positive in (('eye', 'mata_terpejam'), ('mouth', 'menguap'))
+                 for m in (a_lux, b_lux)]
+        lux_rows.append(f"| {lux} | " + " | ".join(cells) + " |")
 
     report = [
-        "# YOLO11n Evaluation (Approach B) Next to Approach A\n",
-        f"Weights: `runs/drowsiness_yolo11n/weights/best.pt`, confidence threshold 0.25. "
-        "Approach A classifies the annotated boxes; YOLO finds the boxes itself, so its scores "
-        "include detection errors.\n",
-        f"- **Per annotated box:** each annotated eye or mouth box takes the class of the YOLO box of "
-        f"the same region that overlaps it most, if intersection over union is at least {IOU_THRESHOLD}. "
-        "A box YOLO did not find counts as the common class (open / not yawning).",
-        "- **Per frame:** closed if YOLO finds any closed eye, the same rule Approach A uses for its "
-        "frame labels. A and B numbers come from the same metric code and the same samples.\n",
-        *section("1. Test Set", len(test_records), test, refs["test_metrics.json"]),
-        *section("2. Extra Video Sessions", len(video_records), videos, refs["other_videos_metrics.json"]),
-        "### By lighting, per annotated box (minority = closed eyes / yawn)\n",
-        "| Lux | Region | Approach | Boxes | Macro F1 | Minority Recall |",
-        "|---|---|---|---|---|---|",
+        "# YOLO11n Results (Approach B)\n",
+        "Same boxes and frames as Approach A in `test_report.md` and `other_videos_report.md`.\n",
+        "## Per box\n",
+        f"A box counts as found if a YOLO box of the same region overlaps it by at least {IOU_THRESHOLD} "
+        "(intersection over union). Boxes not found count as open / not yawning. Precision and recall "
+        "are for the rare class (closed eyes, yawns).\n",
+        "| Set | Boxes | Accuracy | Macro F1 | Precision | Recall | Not found |",
+        "|---|---|---|---|---|---|---|",
+        box_row("Test, eyes", test['eye_per_crop'], 'mata_terpejam', test['eye_missed']),
+        box_row("Test, mouth", test['mouth_per_crop'], 'menguap', test['mouth_missed']),
+        box_row("Videos, eyes", videos['eye_per_crop'], 'mata_terpejam', videos['eye_missed']),
+        box_row("Videos, mouth", videos['mouth_per_crop'], 'menguap', videos['mouth_missed']),
+        "\n## Eye state per frame\n",
+        "| Set | Accuracy | Macro F1 | Closed Precision | Closed Recall | Closed F1 | Errors |",
+        "|---|---|---|---|---|---|---|",
+        frame_row("Test", test['eye_state_per_frame']),
+        frame_row("Videos", videos['eye_state_per_frame']),
+        "\n## A and B by lighting (videos)\n",
+        "Macro F1 per box, with the recall of closed eyes or yawns in brackets.\n",
+        "| Lux | Eyes, A | Eyes, B | Mouth, A | Mouth, B |",
+        "|---|---|---|---|---|",
         *lux_rows,
         "",
     ]

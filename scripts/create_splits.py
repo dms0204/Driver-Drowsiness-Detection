@@ -8,7 +8,7 @@ if PROJECT_ROOT not in sys.path:
 import pandas as pd
 from collections import defaultdict
 
-from src.config import TRAIN_DIR, TEST_DIR, SPLITS_DIR, RESULTS_DIR
+from src.config import TRAIN_DIR, SPLITS_DIR, RESULTS_DIR
 from src.data.annotations import load_frame_records
 
 os.makedirs(SPLITS_DIR, exist_ok=True)
@@ -68,39 +68,31 @@ def main():
     val_classes = get_class_counts(val_df)
     
     # 4. Generate split_report.md
-    report_md = []
-    report_md.append("# Phase 4 — Data Splitting Strategy Report\n")
-    report_md.append("## 1. Splitting Methodology & Leakage Prevention\n")
-    report_md.append("- **Splitting Strategy**: **Chronological Block-Temporal Splitting** per subject.")
-    report_md.append("- **Rationale**: Random frame splitting causes severe temporal data leakage because adjacent video frames are highly correlated. To ensure rigorous validation performance, the first 80% of consecutive frames for each subject were allocated to `train.csv`, and the remaining 20% of later frames were allocated to `val.csv`.")
-    report_md.append(f"- **Held-out Test Set**: `{TEST_DIR}` is not used for training or tuning. Its frames are interleaved in time with the training frames, so it is not statistically independent.\n")
-    
-    report_md.append("## 2. Split Sample & Frame Statistics\n")
-    report_md.append("| Dataset Split | File Count | Percentage | Subjects Included | Frame ID Ranges per Subject |")
-    report_md.append("|---|---|---|---|---|")
-    
-    subj_train_ranges = {s: f"[{train_df[train_df['subject']==s]['frame_num'].min()}, {train_df[train_df['subject']==s]['frame_num'].max()}]" for s in subject_records.keys()}
-    subj_val_ranges = {s: f"[{val_df[val_df['subject']==s]['frame_num'].min()}, {val_df[val_df['subject']==s]['frame_num'].max()}]" for s in subject_records.keys()}
-    
-    report_md.append(f"| **Training (`train.csv`)** | {len(train_df)} | {(len(train_df)/len(records))*100:.1f}% | `{list(subject_records)}` | {', '.join(f'`{s}` {r}' for s, r in subj_train_ranges.items())} |")
-    report_md.append(f"| **Validation (`val.csv`)** | {len(val_df)} | {(len(val_df)/len(records))*100:.1f}% | `{list(subject_records)}` | {', '.join(f'`{s}` {r}' for s, r in subj_val_ranges.items())} |")
-    
-    report_md.append("\n## 3. Class Distribution Across Splits\n")
-    report_md.append("| ROI Class Label | Total Training Set | `train.csv` Count | `val.csv` Count | Val Ratio |")
-    report_md.append("|---|---|---|---|---|")
-    
-    for cls in ['mata_terbuka', 'mata_terpejam', 'tidak_menguap', 'menguap']:
-        t_cnt = train_classes[cls]
-        v_cnt = val_classes[cls]
-        tot = t_cnt + v_cnt
-        v_pct = (v_cnt / tot * 100) if tot > 0 else 0
-        report_md.append(f"| `{cls}` | {tot} | {t_cnt} | {v_cnt} | {v_pct:.1f}% |")
+    total = len(train_df) + len(val_df)
+    subjects = list(subject_records)
 
-    report_md.append("\n## 4. Verification Checkpoints\n")
-    report_md.append("- [ ] **Subject Independence: NOT satisfied.** Every subject appears in both splits, so results do not measure performance on an unseen driver.")
-    report_md.append("- [x] **Zero Temporal Overlap**: For every subject, $\\max(\\text{Train Frame ID}) < \\min(\\text{Val Frame ID})$.")
-    report_md.append("- [x] **No Shared Files**: 0 test set images included in `train.csv` or `val.csv`.")
-    
+    def split_row(name, df):
+        ranges = [df.loc[df['subject'] == s, 'frame_num'] for s in subjects]
+        return (f"| {name} | {len(df)} | {100 * len(df) / total:.1f}% | "
+                + " | ".join(f"{r.min()} to {r.max()}" for r in ranges) + " |")
+
+    report_md = [
+        "# Train / Validation Split\n",
+        "The last columns show the frame numbers taken from each subject.\n",
+        "| Split | Frames | Share | " + " | ".join(f"`{s}`" for s in subjects) + " |",
+        "|---|---|---|" + "---|" * len(subjects),
+        split_row("Train", train_df),
+        split_row("Validation", val_df),
+        "\n## Boxes per label\n",
+        "| Label | Train | Validation | Validation share |",
+        "|---|---|---|---|",
+    ]
+    for cls in ['mata_terbuka', 'mata_terpejam', 'tidak_menguap', 'menguap']:
+        t_cnt, v_cnt = train_classes[cls], val_classes[cls]
+        share = 100 * v_cnt / (t_cnt + v_cnt) if t_cnt + v_cnt else 0
+        report_md.append(f"| `{cls}` | {t_cnt} | {v_cnt} | {share:.1f}% |")
+    report_md.append("")
+
     split_report_path = os.path.join(RESULTS_DIR, "split_report.md")
     with open(split_report_path, 'w', encoding='utf-8') as f:
         f.write("\n".join(report_md))

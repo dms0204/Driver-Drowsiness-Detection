@@ -61,46 +61,21 @@ def main():
     with open(os.path.join(METRICS_DIR, "ablation_metrics.json"), 'w', encoding='utf-8') as f:
         json.dump({'eye_state': results, 'mouth_cnn': mouth}, f, indent=2)
 
-    best_f1 = max(m['macro_f1'] for m in results.values())
-    leaders = [n for n, m in results.items() if m['macro_f1'] == best_f1]
-    cnn = results['Eye CNN only (single frame)']['macro_f1']
-    gru = results['Eye + Mouth CNN + GRU (temporal)']['macro_f1']
-    if gru > cnn:
-        verdict = f"The GRU improves macro F1 over the Eye CNN alone ({cnn:.4f} -> {gru:.4f})."
-    elif gru == cnn:
-        verdict = f"The GRU ties the Eye CNN alone (macro F1 {gru:.4f}); it adds no measurable benefit here."
-    else:
-        verdict = f"The GRU is worse than the Eye CNN alone (macro F1 {cnn:.4f} -> {gru:.4f})."
-    positives = results[leaders[0]]['per_class_metrics']['mata_terpejam']['support']
+    closed = results['Eye CNN only (single frame)']['per_class_metrics']['mata_terpejam']['support']
 
     report = [
-        "# Phase 12 — Model Experiments & Ablation Study Report\n",
-        "## 1. Eye-State Classification (validation split)\n",
-        f"All models are scored on the same {len(val_seq)} frames (the last frame of each "
-        f"T={SEQUENCE_LENGTH} window).\n",
+        "# Validation Results: Ablation Study (Approach A)\n",
+        "These scores are optimistic: the same frames were used to pick the checkpoints. The GRU and "
+        "fusion model also train on features from frames the CNNs were fitted to.\n",
+        "## Eye state per frame\n",
+        f"{len(val_seq)} frames (the last frame of each {SEQUENCE_LENGTH}-frame window), "
+        f"{closed} with closed eyes.\n",
         *eye_comparison_table(results),
-        "\n## 2. Mouth-State Classification (validation split)\n",
-        f"The GRU is trained on eye state only, so the Mouth CNN is reported on its own "
-        f"({len(mouth_val)} mouth crops).\n",
-        "| Model | Accuracy | Macro F1 | Yawn Precision | Yawn Recall | Yawn F1 |",
+        "\n## Mouth CNN per box\n",
+        "| Boxes | Accuracy | Macro F1 | Yawn Precision | Yawn Recall | Yawn F1 |",
         "|---|---|---|---|---|---|",
-        f"| Mouth CNN | {mouth['accuracy']:.4f} | {mouth['macro_f1']:.4f} | {yawn['precision']:.4f} | "
+        f"| {len(mouth_val)} | {mouth['accuracy']:.4f} | {mouth['macro_f1']:.4f} | {yawn['precision']:.4f} | "
         f"{yawn['recall']:.4f} | {yawn['f1_score']:.4f} |",
-        "\n## 3. Findings\n",
-        f"1. Highest eye-state macro F1: {', '.join(leaders)} ({best_f1:.4f}).",
-        f"2. {verdict}",
-        f"3. Only {positives} closed-eye frames are scored, so one frame moves recall by "
-        f"{100 / positives:.1f} points. Small gaps between models are not significant.",
-        "\n## 4. Limitations\n",
-        "- Checkpoints were selected by validation macro F1 and are scored on that same split, "
-        "so these numbers are optimistic.",
-        "- Train and validation share the same three subjects. Nothing here measures "
-        "performance on an unseen driver.",
-        "- The GRU and fusion MLP train on features from CNNs that were fitted to those same "
-        "training frames.",
-        "\n## 5. Confusion Matrices (rows = truth, columns = prediction; open, closed)\n",
-        *[f"- {name}: `{m['confusion_matrix']}`" for name, m in results.items()],
-        f"- Mouth CNN (no yawn, yawn): `{mouth['confusion_matrix']}`",
         "",
     ]
 

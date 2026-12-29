@@ -1,222 +1,66 @@
-# Driver Drowsiness Detection — Project File Map
+# Project Structure
 
-> A quick reference describing the **purpose and role** of every file in this project.
-> For status, results and next steps see [PLAN.md](PLAN.md).
+Setup, usage and results are in [README.md](README.md). The problem statement and build steps are in [PLAN.md](PLAN.md).
 
----
-
-## Project Root
+**Approach A** is Eye CNN + Mouth CNN + GRU. **Approach B** is YOLO11n.
 
 ```
-Driver Drowsiness/
-├── README.md               ← Results of both approaches, installation, usage
-├── PLAN.md                 ← Project overview, status, results, next steps
-├── FILE_MAP.md             ← This file
-├── requirements.txt        ← Python dependencies
-├── .gitignore              ← Files git should not track
-├── .gitattributes          ← Leaves notebooks out of GitHub language statistics
-├── checkpoints/            ← Saved model weights (.pth)
-├── data/                   ← Extracted CNN features (.pt tensors)
-├── data_splits/            ← Train / Val CSV manifests
-├── assets/                 ← Third-party model files
-├── results/                ← Reports, figures, metrics
-├── runs/                   ← YOLO11n training run (Approach B)
-├── scripts/                ← Standalone runner scripts
-└── src/                    ← Core Python package (models, data, training, etc.)
+├── README.md                       setup, usage, results
+├── report.md                       all results in one file
+├── PLAN.md                         problem statement, open questions, build steps
+├── FILE_MAP.md                     this file
+├── requirements.txt                Python dependencies
+│
+├── src/
+│   ├── config.py                   dataset and project paths, label maps
+│   ├── main.ipynb                  Approach B: data preparation, training, evaluation
+│   ├── data/
+│   │   ├── annotations.py          reads the label files
+│   │   ├── dataset.py              eye and mouth crop datasets
+│   │   └── sequence.py             5-frame sequences for the GRU
+│   ├── preprocessing/
+│   │   ├── eye_cropper.py          cuts out the eyes
+│   │   ├── mouth_cropper.py        cuts out the mouth
+│   │   ├── face_detector.py        finds the eyes and mouth in a raw image
+│   │   └── transforms.py           augmentation and normalisation
+│   ├── models/
+│   │   ├── eye_cnn.py              Eye CNN
+│   │   ├── mouth_cnn.py            Mouth CNN
+│   │   ├── cnn_gru.py              GRU over the fused features
+│   │   └── fusion_mlp.py           single-frame baseline
+│   ├── training/
+│   │   ├── train_eye.py            trains the Eye CNN
+│   │   ├── train_mouth.py          trains the Mouth CNN
+│   │   ├── train_gru.py            trains the GRU
+│   │   └── common.py               seed and class weights
+│   ├── features/
+│   │   └── extract_features.py     saves the CNN features for the GRU
+│   ├── evaluation/
+│   │   ├── metrics.py              accuracy, precision, recall, F1
+│   │   ├── inference.py            loads and runs the Approach A models
+│   │   └── yolo.py                 scores YOLO on the same samples as Approach A
+│   └── eda/
+│       └── dataset_eda.py          shows the data exploration figures
+│
+├── scripts/
+│   ├── inspect_dataset.py          checks images and counts labels
+│   ├── create_splits.py            train / validation split
+│   ├── generate_eda.py             writes the data exploration figures
+│   ├── analyze_class_imbalance.py  class counts and weights
+│   ├── ablation_study.py           compares the Approach A models on validation
+│   ├── evaluate_test.py            Approach A on the test set
+│   ├── evaluate_other_videos.py    Approach A on the video sessions
+│   └── evaluate_yolo.py            Approach B on both
+│
+├── data_splits/                    train.csv and val.csv, shared by A and B
+├── data/                           extracted CNN features (.pt)
+├── checkpoints/                    Approach A weights (.pth)
+├── runs/drowsiness_yolo11n/        Approach B training run and weights
+├── results/
+│   ├── *_report.md                 output of each script
+│   ├── figures/                    data exploration figures
+│   └── metrics/                    metrics (.json)
+└── assets/                         YuNet face detection model and its license
 ```
 
----
-
-## `checkpoints/` — Trained Model Weights
-
-| File | Description |
-|------|-------------|
-| `best_eye_cnn.pth` | Best saved weights for the **Eye CNN** (MobileNetV2). Saved at the best validation Macro F1. |
-| `best_mouth_cnn.pth` | Best saved weights for the **Mouth CNN** (MobileNetV2). Saved at the best validation Macro F1. |
-| `best_cnn_gru.pth` | Best saved weights for the **CNN-GRU temporal model**. Saved when validation Macro F1 peaked during GRU training. |
-| `best_fusion_mlp.pth` | Single-frame fusion baseline, trained and saved by `scripts/ablation_study.py`. |
-
----
-
-## `data/` — Extracted Feature Tensors
-
-| File | Description |
-|------|-------------|
-| `train_features.pt` | PyTorch tensor file containing fused CNN features for all **450 training frames**. Each record holds a 2560-dim vector (1280 Eye + 1280 Mouth), plus eye label, mouth label, image name, subject ID and frame number. A label of `-1` means that region has no annotation. Generated by `src/features/extract_features.py`. |
-| `val_features.pt` | Same format as `train_features.pt`, but for the **113 validation frames**. Used by the GRU model and ablation study. |
-
----
-
-## `data_splits/` — Split Manifests
-
-| File | Description |
-|------|-------------|
-| `train.csv` | CSV listing the **450 training frames** (80%). Columns: `image_name`, `image_path`, `subject`, `frame_num`, `num_boxes`, four label count columns, `boxes_json`. Split is chronological per subject; all subjects appear in both splits. |
-| `val.csv` | CSV listing the **113 validation frames** (20%). Same format as `train.csv`. Only frames chronologically *after* all training frames for each subject are included here. |
-
----
-
-## `assets/` — Third-Party Model Files
-
-| File | Description |
-|------|-------------|
-| `face_detection_yunet_2023mar.onnx` | Pretrained YuNet face and landmark detector (OpenCV Model Zoo), used by `FaceDetector`. |
-| `LICENSE_yunet.txt` | MIT license of the YuNet model. |
-| `README.md` | Source and checksum of the model file. |
-
----
-
-## `results/` — Reports, Figures, and Metrics
-
-### Top-level Reports
-
-| File | Description |
-|------|-------------|
-| `dataset_report.md` | Phase 1 training dataset inspection report. Lists total frames, image resolution, corrupt files, class label counts, and subject breakdown (dhilah, uzan, nugro). |
-| `test_dataset_report.md` | Phase 2 test dataset inspection report. Same format for the 137 held-out test images in `D:\…\testing\testing`. |
-| `split_report.md` | Phase 4 data split report. Confirms zero temporal overlap: max(Train Frame ID) < min(Val Frame ID) for every subject. |
-| `class_imbalance_report.md` | Phase 6 class imbalance report. Computes and reports the inverse-frequency class weights used in weighted CrossEntropyLoss for eye and mouth models. |
-| `ablation_report.md` | Phase 12 ablation study on validation data. Compares a majority-class guess, Eye CNN, single-frame fusion and CNN+GRU on the same frames; reports the Mouth CNN separately. |
-| `test_report.md` | Evaluation on the 137 test frames. |
-| `other_videos_report.md` | Evaluation on the 47 extra video sessions, overall and by lighting. |
-| `yolo_report.md` | YOLO11n (Approach B) on the test set and the 47 video sessions, next to Approach A on the same boxes and frames, overall and by lighting. |
-
-### `results/figures/` — EDA Visualizations
-
-| File | Description |
-|------|-------------|
-| `roi_class_distribution.png` | Bar chart of sample counts per ROI class (`mata_terbuka`, `mata_terpejam`, `tidak_menguap`, `menguap`). |
-| `subject_frame_distribution.png` | Grouped bar chart showing how many frames each subject (dhilah, uzan, nugro) contributes per class. |
-| `boxes_per_frame.png` | Histogram of bounding-box counts per image (confirms most frames have exactly 3 boxes: 2 eyes + 1 mouth). |
-| `sample_crops.png` | Grid of example eye and mouth ROI crops extracted from the dataset using ground-truth bounding boxes. |
-| `temporal_frame_sequences.png` | Strip plot showing the chronological ordering of frames per subject, illustrating the chronological block split boundary. |
-
-### `results/metrics/` — JSON Metric Files
-
-| File | Description |
-|------|-------------|
-| `eye_cnn_metrics.json` | Best validation metrics for the Eye CNN: accuracy, macro F1, per-class precision/recall/F1, and confusion matrix. |
-| `mouth_cnn_metrics.json` | Best validation metrics for the Mouth CNN: same format as above. |
-| `gru_metrics.json` | Best validation metrics for the CNN-GRU model: accuracy, macro F1, closed-eye recall, and per-class breakdown. |
-| `ablation_metrics.json`, `test_metrics.json`, `other_videos_metrics.json`, `yolo_metrics.json` | Full metrics behind the four evaluation reports. |
-
----
-
-## `scripts/` — Standalone Runner Scripts
-
-> The scripts, training files and feature extraction add `PROJECT_ROOT` to `sys.path` so `import src.*` resolves when a file is run directly.
-
-| File | Phase | Description |
-|------|-------|-------------|
-| `inspect_dataset.py` | Phase 1 & 2 | Scans a dataset directory, validates every image (resolution, corruption), counts bounding-box labels, and writes a Markdown inspection report. Accepts the path as a command-line argument. |
-| `generate_eda.py` | Phase 3 | Reads `train.csv` and the training images; generates the five EDA figures in `results/figures/` |
-| `create_splits.py` | Phase 4 | Implements **Chronological Block-Temporal Splitting** per subject. Iterates frames in ascending frame-ID order and assigns the first 80% to `train.csv` and the remaining 20% to `val.csv`. Writes both CSVs to `data_splits/`. |
-| `analyze_class_imbalance.py` | Phase 6 | Loads `train.csv`, computes per-class sample frequencies and inverse-frequency weights, and writes `results/class_imbalance_report.md`. The training scripts compute the same weights themselves. |
-| `ablation_study.py` | Phase 12 | Trains the single-frame fusion baseline, compares the eye-state models on the same validation frames, evaluates the Mouth CNN, and writes `results/ablation_report.md`. |
-| `evaluate_test.py` | Final | Evaluates all models on the test folder and writes `results/test_report.md`. |
-| `evaluate_other_videos.py` | Extra | Evaluates all models on the `other_testing` video sessions and writes `results/other_videos_report.md`. |
-| `evaluate_yolo.py` | Approach B | Evaluates the YOLO11n detector on the test set and the video sessions on the same boxes and frames as Approach A, and writes `results/yolo_report.md`. Needs `ultralytics`. |
-
----
-
-## `src/` — Core Package
-
-`config.py` holds the dataset and project paths and the label maps. Set the `DROWSINESS_DATA_DIR` environment variable to move the dataset.
-
-### `src/preprocessing/` — ROI Extraction & Augmentation
-
-| File | Description |
-|------|-------------|
-| `__init__.py` | Makes `preprocessing` a Python package. |
-| `eye_cropper.py` | `EyeCropper` class. Takes an image and a list of eye bounding boxes, crops them with 5% padding, resizes to 112×112, and returns the crops with their labels. |
-| `mouth_cropper.py` | `MouthCropper` class. Same as `EyeCropper` but for mouth-class boxes (`tidak_menguap` or `menguap`). |
-| `face_detector.py` | `FaceDetector` class. Finds the face and its landmarks with the YuNet model (OpenCV 4.8+ or 5.x) and derives eye and mouth boxes sized like the training annotations. Not used by the training pipeline. |
-| `transforms.py` | Defines `get_eye_transforms(is_train)` and `get_mouth_transforms(is_train)`. Training adds rotation and colour jitter (plus horizontal flip for the mouth); validation only resizes and normalizes. |
-
-### `src/eda/` — Exploratory Data Analysis
-
-| File | Description |
-|------|-------------|
-| `__init__.py` | Makes `eda` a Python package. |
-| `dataset_eda.py` | The Phase 3 EDA as a cell-based Python script (`# %%`). Shows the class, subject, bounding-box, sample-crop and timeline figures produced by `scripts/generate_eda.py`. |
-
-### `src/data/` — PyTorch Dataset Classes
-
-| File | Description |
-|------|-------------|
-| `dataset.py` | `EyeDataset` and `MouthDataset`. PyTorch `Dataset` subclasses that load images listed in a CSV or DataFrame, use `EyeCropper` / `MouthCropper` to extract ROI crops, apply the appropriate transforms, and return `(tensor, label)` pairs for DataLoader consumption. |
-| `annotations.py` | Reads the dataset's label files into one record per frame (both folder layouts). |
-| `sequence.py` | `SequenceDataset`. Loads a `.pt` feature file (from `data/`), groups records by subject, then constructs sliding-window sequences of length `T=5`. Returns `(sequence_tensor, label)` where `sequence_tensor` has shape `(T, 2560)`. Ensures no sequence spans two subjects to prevent data leakage. |
-
-### `src/models/` — Neural Network Architectures
-
-| File | Description |
-|------|-------------|
-| `eye_cnn.py` | `EyeCNN` model. Wraps **MobileNetV2** (pretrained on ImageNet). The final classifier is replaced with a 2-class linear layer (Open / Closed). Also exposes an `extract_features()` method that returns the 1280-dim penultimate feature vector for fusion. |
-| `mouth_cnn.py` | `MouthCNN` model. Same architecture as `EyeCNN` but trained for 2-class mouth classification (Not Yawning / Yawning). Also exposes an `extract_features()` method returning a 1280-dim vector. |
-| `cnn_gru.py` | `CNN_GRU` model. A 2-layer GRU over sequences of fused feature vectors (`B × T × 2560`). The last time step goes through a small head for 2-class **eye state** prediction (open / closed). |
-| `fusion_mlp.py` | `FusionMLP` model. Single-frame baseline that classifies eye state from the fused features of the last frame only. |
-
-### `src/features/` — Feature Extraction
-
-| File | Description |
-|------|-------------|
-| `extract_features.py` | Loads frozen `EyeCNN` and `MouthCNN` checkpoints, iterates over every frame in `train.csv` and `val.csv`, extracts 1280-dim eye features (averaged over both eyes) and 1280-dim mouth features, concatenates them into a 2560-dim fused vector, and saves structured records to `data/train_features.pt` and `data/val_features.pt`. |
-
-### `src/training/` — Training Loops
-
-| File | Description |
-|------|-------------|
-| `train_eye.py` | Training loop for the Eye CNN: class-weighted CrossEntropyLoss, AdamW with cosine schedule, 10 epochs. Saves the best-macro-F1 checkpoint to `checkpoints/best_eye_cnn.pth` and metrics to `results/metrics/eye_cnn_metrics.json`. |
-| `train_mouth.py` | Same structure for the Mouth CNN; saves `checkpoints/best_mouth_cnn.pth`. |
-| `train_gru.py` | Trains the GRU for 15 epochs on feature sequences; saves `checkpoints/best_cnn_gru.pth` and `results/metrics/gru_metrics.json`. Its `fit_temporal_model` function is also used for the fusion baseline. |
-| `common.py` | Seeding and class-weight helpers. |
-
-### `src/evaluation/` — Metrics
-
-| File | Description |
-|------|-------------|
-| `metrics.py` | `compute_classification_metrics(y_true, y_pred, target_names)`. Computes accuracy, per-class precision, recall, F1, macro averages, and a confusion matrix. Returns a dict used by all training and evaluation scripts. |
-| `inference.py` | Checkpoint loading, per-crop prediction, and the same-frames eye-state comparison used by the three evaluations. |
-| `yolo.py` | Scores YOLO detections on the annotated boxes (matched by intersection over union ≥ 0.5) and per frame, so Approach B is measured on the same samples as Approach A. |
-
----
-
-## Approach B — YOLO11n
-
-| File | Description |
-|------|-------------|
-| `src/main.ipynb` | Reads the dataset location and the train / validation split from `src/config.py` and `data_splits/` (same as Approach A), writes a YOLO-format copy of the train, validation and test frames to `yolo_dataset/` (generated, not tracked), trains YOLO11n, reports precision, recall and mAP on validation and test, scores eye and mouth state per test frame the same way as `scripts/evaluate_test.py`, and applies a simple rule (5 consecutive closed-eye frames → drowsy) to one subject's frames. |
-| `runs/drowsiness_yolo11n/` | Ultralytics output of the 20-epoch training run: `args.yaml`, `results.csv`, curves, confusion matrices, sample batches and `weights/best.pt` / `last.pt`. |
-
----
-
-## Data Flow Summary
-
-```
-Dataset Images (D:\...\training)
-    │
-    ├── scripts/inspect_dataset.py      → results/dataset_report.md
-    ├── scripts/generate_eda.py         → results/figures/*.png
-    ├── scripts/create_splits.py        → data_splits/train.csv, val.csv
-    └── scripts/analyze_class_imbalance.py → class weights (used in training)
-                │
-    src/training/train_eye.py           → checkpoints/best_eye_cnn.pth
-    src/training/train_mouth.py         → checkpoints/best_mouth_cnn.pth
-                │
-    src/features/extract_features.py   → data/train_features.pt, val_features.pt
-                │
-    src/training/train_gru.py          → checkpoints/best_cnn_gru.pth
-                │
-    scripts/ablation_study.py          → results/ablation_report.md, best_fusion_mlp.pth
-                │
-    scripts/evaluate_test.py           → results/test_report.md
-    scripts/evaluate_other_videos.py   → results/other_videos_report.md
-                │
-    src/main.ipynb (YOLO11n)           → runs/drowsiness_yolo11n/
-    scripts/evaluate_yolo.py           → results/yolo_report.md
-```
-
----
-
-*Generated for the Driver Drowsiness Detection project (Eye CNN + Mouth CNN + GRU Temporal Model).*
+Running `src/main.ipynb` also creates `yolo_dataset/` (a copy of the data in YOLO format) and downloads `yolo11n.pt` (the pretrained YOLO weights). Git ignores both, so they are not on GitHub.
