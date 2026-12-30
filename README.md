@@ -5,7 +5,7 @@ Detects two signs of driver drowsiness, **closed eyes** and **yawning**, in came
 - **A. Eye CNN + Mouth CNN + GRU** (PyTorch, MobileNetV2): classifies cropped images of the eyes and mouth, so it must be told where they are. The GRU looks at 5 consecutive frames.
 - **B. YOLO11** (Ultralytics), in two sizes, YOLO11n and YOLO11s: finds and classifies the eyes and mouth in the full frame.
 
-Both report the state of the eyes and mouth in each frame. A rule then turns these states into a "drowsy" or "alert" decision: eyes closed for 2 s, eyes closed for 15% of the last minute, or 2 yawns in the last minute.
+Both report the state of the eyes and mouth in each frame. An experimental rule then turns these states into a "drowsy" or "alert" decision: eyes closed for 2 s, eyes closed for 15% of the last minute, or 2 yawns in the last minute.
 
 ## Results
 
@@ -25,7 +25,7 @@ Mouth state per box, macro F1: 0.978 (A), 1.000 (YOLO11n) and 0.978 (YOLO11s) on
 - **Test set:** 137 frames of the same three people as in training.
 - **Videos:** 16,842 frames from 47 sessions with other lighting, camera angles and accessories. Never used for training or tuning, so this is the most realistic check.
 
-Drowsiness decision per video. With the annotated eye and mouth states, the rule marks 38 of the 47 videos as drowsy. The table shows how often each model leads to the same decision:
+**Drowsiness decision per video (experimental).** With the annotated eye and mouth states, the rule marks 38 of the 47 videos as drowsy. The table shows how often each model leads to the same decision:
 
 | Model | Drowsy videos found (of 38) | False alarms (of 9) |
 |---|---|---|
