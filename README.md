@@ -33,13 +33,14 @@ Drowsiness decision per video. With the annotated eye and mouth states, the rule
 | B: YOLO11n | 27 | **0** |
 | B: YOLO11s | 29 | **0** |
 
-This does not show whether the rule itself is right: nobody has labelled the videos as drowsy or alert yet.
+**Is the rule itself right?** Only partly. One person watched the videos and judged 20 as drowsy, 20 as alert and 7 as unsure. With the annotated states, the rule finds 18 of the 20 drowsy videos, but also marks 13 of the 20 alert ones as drowsy. It agrees with the person on 25 of 40 videos (63%); guessing would give 50%.
 
 ### What the numbers mean
 
 - **A's Eye CNN and B are about equal overall.** On the videos, B raises fewer false alarms and A finds more closed eyes and more drowsy videos.
 - **YOLO11s is not clearly better than YOLO11n.** They score the same per frame on the videos, and YOLO11s finds only 2 more drowsy videos, but it takes 2.3 times as long per image. Each was trained once, so small differences may be chance.
-- **Darkness is the main weakness.** At 0 lux, A finds 54% of the closed eyes, YOLO11n 23% and YOLO11s 36%. At 28 lux, A finds only 18%, and both YOLO models almost 90%.
+- **The rule is too sensitive.** It misses few drowsy videos but raises many false alarms. Its thresholds were chosen by hand and are not tuned. The check is rough: 40 videos, judged by one person.
+- **Darkness is the main weakness of the models.** At 0 lux, A finds 54% of the closed eyes, YOLO11n 23% and YOLO11s 36%. At 28 lux, A finds only 18%, and both YOLO models almost 90%.
 - **The GRU does not help.** It is worse than the Eye CNN alone on the test set and on the videos.
 - **Test scores are optimistic.** 85% of the test frames are within 5 frames of a training or validation frame, and only 22 closed-eye frames are scored.
 - **A has an easier task than B here.** A is given the correct positions of the eyes and mouth from the annotations; B has to find them itself.
@@ -108,7 +109,7 @@ python scripts/evaluate_yolo.py yolo11n     # B, one model only (about 45 minute
 python scripts/evaluate_drowsiness.py       # drowsiness decision, after the scripts above (seconds)
 ```
 
-**Label the videos as drowsy or alert.** The dataset has no such labels, so a person has to add them before the rule itself can be checked. The tool plays each session and saves your answer; you can stop and continue at any time (about 25 minutes in total at double speed):
+**Label the videos as drowsy or alert.** The dataset has no such labels, so one person added them in `data_splits/drowsiness_labels.csv`. To label them again, rename that file first. The tool plays each session and saves your answer; you can stop and continue at any time (about 25 minutes in total at double speed):
 
 ```bash
 python scripts/label_drowsiness.py          # then run evaluate_drowsiness.py again

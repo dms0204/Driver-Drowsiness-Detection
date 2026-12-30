@@ -14,8 +14,8 @@ Detect driver drowsiness from camera frames, using two visible signs: closed eye
 
 | # | Question | Current state |
 |---|---|---|
-| 1 | Which thresholds make a driver "drowsy"? | Starting values in section 7, chosen by hand and not tuned |
-| 2 | Is the decision right? | Not known until people label the 47 video sessions; the labelling tool is ready |
+| 1 | Which thresholds make a driver "drowsy"? | Starting values in section 7, chosen by hand. They are too sensitive: 13 of 20 alert videos are marked as drowsy |
+| 2 | Is the decision right? | Partly: the rule agrees with one person on 25 of 40 videos. A second person's labels would show how reliable that is |
 | 3 | Which model do we use: the CNNs, YOLO11n or a larger YOLO? | Open. All are about equal per frame. The CNNs miss fewer drowsy videos, YOLO raises fewer false alarms, and YOLO11s adds little over YOLO11n |
 | 4 | Which is worse: a missed closed eye or a false alarm? | Open. It decides YOLO's confidence threshold, now 0.25 (the default) |
 | 5 | How do we improve results in the dark: more data or stronger augmentation? | Open |
@@ -118,7 +118,7 @@ eye and mouth states per frame → drowsiness rule over time → drowsy / alert
    | Yawns of at least 1 s in the last 60 s | 2 or more |
 
 2. **Check the models** (`scripts/evaluate_drowsiness.py`). Compare the decisions from each model's states with the decisions from the annotated states. This shows how much a model's mistakes change the decision.
-3. **Label the videos** (`scripts/label_drowsiness.py`). A person watches each of the 47 one-minute sessions and marks it as drowsy, alert or unsure in `data_splits/drowsiness_labels.csv`. Best done by two people separately, before they see any decision of the rule. **Not done yet.**
-4. **Check the rule itself.** Run `scripts/evaluate_drowsiness.py` again to compare it with those labels. If thresholds are then tuned, keep some sessions aside to test them.
+3. **Label the videos** (`scripts/label_drowsiness.py`). A person watches each of the 47 one-minute sessions and marks it as drowsy, alert or unsure in `data_splits/drowsiness_labels.csv`. Best done by two people separately, before they see any decision of the rule. One person has done it so far: 20 drowsy, 20 alert, 7 unsure.
+4. **Check the rule itself.** Run `scripts/evaluate_drowsiness.py` again to compare it with those labels. So far it finds 18 of the 20 drowsy videos but raises 13 false alarms. If thresholds are then tuned, keep some sessions aside to test them.
 
 The drivers in the videos may be acting, so even good scores there would not prove that the rule works on a real tired driver.

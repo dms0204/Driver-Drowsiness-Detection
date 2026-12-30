@@ -141,4 +141,12 @@ With the annotated eye and mouth states, the rule marks 38 of the 47 sessions as
 
 ### Compared with people's judgement
 
-Not measured yet: no session has been labelled. `scripts/label_drowsiness.py` collects the labels.
+One person judged 20 sessions as drowsy and 20 as alert. 7 more were marked "unsure" and are left out. The row "Annotated states" scores the rule itself. With so few sessions, differences of a few videos between the rows may be chance.
+
+| States from | Accuracy | Macro F1 | Precision | Recall | False alarms | Missed |
+|---|---|---|---|---|---|---|
+| Always guess "alert" | 0.500 | 0.333 | 0.000 | 0.000 | 0 | 20 |
+| Annotated states | 0.625 | 0.594 | 0.581 | 0.900 | 13 | 2 |
+| A: Eye CNN + Mouth CNN | 0.675 | 0.658 | 0.621 | 0.900 | 11 | 2 |
+| B: YOLO11n | 0.600 | 0.599 | 0.591 | 0.650 | 9 | 7 |
+| B: YOLO11s | 0.700 | 0.697 | 0.667 | 0.800 | 8 | 4 |

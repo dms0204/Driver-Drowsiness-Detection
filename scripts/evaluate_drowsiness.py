@@ -65,11 +65,13 @@ def main():
             'per_session': compare(list(truth_sessions.values()), [sources[name][s] for s in truth_sessions]),
         }
 
-    labels = {s: CLASSES.index(v) for s, v in read_labels().items() if v in CLASSES}
+    answers = read_labels()
+    labels = {s: CLASSES.index(v) for s, v in answers.items() if v in CLASSES}
     if labels:
         result['people'] = {
             'sessions': len(labels),
             'drowsy_sessions': sum(labels.values()),
+            'unsure_sessions': sum(v == 'unsure' for v in answers.values()),
             'scores': {name: compare(list(labels.values()), [decided[s] for s in labels])
                        for name, decided in {'annotated': truth_sessions, **sources}.items()},
         }

@@ -91,8 +91,7 @@ def _drowsiness_section():
         return [[title(n), *_scores(m, 'drowsy'), f"{m['confusion_matrix'][0][1]:,}",
                  f"{m['confusion_matrix'][1][0]:,}"] for n, m in models]
 
-    def with_baseline(key):
-        models = [(n, m[key]) for n, m in d['models'].items()]
+    def with_baseline(models):
         alert, drowsy = map(sum, models[0][1]['confusion_matrix'])
         guess = int(drowsy > alert)
         m = compute_classification_metrics([0] * alert + [1] * drowsy, [guess] * (alert + drowsy),
@@ -115,18 +114,20 @@ def _drowsiness_section():
         "(a session can have several reasons). The tables show how well each model leads to the same "
         "decisions. They do not show whether the rule is right about real drowsiness.\n",
         "**Per frame**\n",
-        *_table(header, with_baseline('per_frame')),
+        *_table(header, with_baseline([(n, m['per_frame']) for n, m in d['models'].items()])),
         "**Per session** (drowsy if the rule fires at any point)\n",
-        *_table(header, with_baseline('per_session')),
+        *_table(header, with_baseline([(n, m['per_session']) for n, m in d['models'].items()])),
         "### Compared with people's judgement\n",
     ]
     if people is None:
         return lines + ["Not measured yet: no session has been labelled. `scripts/label_drowsiness.py` "
                         "collects the labels.\n"]
     return lines + [
-        f"{people['sessions']} sessions were labelled by a person, {people['drowsy_sessions']} of them as "
-        "drowsy.\n",
-        *_table(header, rows(people['scores'].items()))]
+        f"One person judged {people['drowsy_sessions']} sessions as drowsy and "
+        f"{people['sessions'] - people['drowsy_sessions']} as alert. {people['unsure_sessions']} more were marked "
+        "\"unsure\" and are left out. The row \"Annotated states\" scores the rule itself. With so few sessions, "
+        "differences of a few videos between the rows may be chance.\n",
+        *_table(header, with_baseline(list(people['scores'].items())))]
 
 
 def build_report():
