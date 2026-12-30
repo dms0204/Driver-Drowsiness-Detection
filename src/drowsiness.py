@@ -2,7 +2,7 @@
 Turns eye and mouth states over time into a "drowsy" or "alert" decision.
 
 All thresholds are in seconds, so they do not depend on the frame rate. They are starting values
-chosen by hand, not tuned on any data.
+chosen by hand. Tuning them on the labelled videos gave no clear gain (see report.md).
 """
 import csv
 import os

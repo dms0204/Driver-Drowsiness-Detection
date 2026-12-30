@@ -150,3 +150,15 @@ One person judged 20 sessions as drowsy and 20 as alert. 7 more were marked "uns
 | A: Eye CNN + Mouth CNN | 0.675 | 0.658 | 0.621 | 0.900 | 11 | 2 |
 | B: YOLO11n | 0.600 | 0.599 | 0.591 | 0.650 | 9 | 7 |
 | B: YOLO11s | 0.700 | 0.697 | 0.667 | 0.800 | 8 | 4 |
+
+### Other thresholds tried
+
+Correct decisions out of the 40 labelled sessions. "Held out" is the average over repeated 5-fold cross-validation, where the thresholds are scored on sessions that were not used to choose them.
+
+| Thresholds | Same sessions | Held out | Drowsy found (of 20) | False alarms (of 20) | With A's states | With YOLO11n's states | With YOLO11s's states |
+|---|---|---|---|---|---|---|---|
+| Current: 2 s, 15%, 2 yawns | 25 | - | 18 | 13 | 27 | 24 | 28 |
+| All three tuned: 3 s, 15%, 4 yawns | 29 | 22.7 | 14 | 5 | 28 | 23 | 28 |
+| Closed share only: 18% | 30 | 28.2 | 11 | 1 | 26 | 24 | 25 |
+
+The current thresholds were kept. Tuning all three did not hold up on held-out sessions. The closed share alone did slightly better there, but it misses 9 of the 20 drowsy sessions instead of 2 and gives no gain with the states from the models.

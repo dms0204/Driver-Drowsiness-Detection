@@ -51,7 +51,7 @@ def main():
     result = {
         'rule': asdict(rule),
         'annotated': {'sessions': len(truth), 'drowsy_sessions': sum(truth_sessions.values()),
-                      'sessions_by_reason': dict(reasons)},
+                      'sessions_by_reason': dict(sorted(reasons.items()))},
         'models': {},
         'people': None,
     }

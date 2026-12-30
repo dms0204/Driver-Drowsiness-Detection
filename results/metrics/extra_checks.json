@@ -1,12 +1,88 @@
 {
   "note": "Recorded by hand. No script in the repository regenerates these numbers.",
-  "seeds": {"runs": 5, "macro_f1_min": 0.91, "macro_f1_max": 0.94, "macro_f1_mean": 0.923},
+  "seeds": {
+    "runs": 5,
+    "macro_f1_min": 0.91,
+    "macro_f1_max": 0.94,
+    "macro_f1_mean": 0.923
+  },
   "face_detector": [
-    {"set": "Validation", "frames": 113, "face_found": 113, "eye_overlap_pct": 99.6, "mouth_overlap_pct": 100,
-     "eye_macro_f1": [1.0, 0.98], "mouth_macro_f1": [0.984, 1.0]},
-    {"set": "Test", "frames": 137, "face_found": 137, "eye_overlap_pct": 100, "mouth_overlap_pct": 100,
-     "eye_macro_f1": [0.938, 0.937], "mouth_macro_f1": [0.978, 0.978]},
-    {"set": "Every 10th video frame", "frames": 1685, "face_found": 1684, "eye_overlap_pct": 95.3,
-     "mouth_overlap_pct": 80.7, "eye_macro_f1": [0.844, 0.828], "mouth_macro_f1": [0.864, 0.857]}
+    {
+      "set": "Validation",
+      "frames": 113,
+      "face_found": 113,
+      "eye_overlap_pct": 99.6,
+      "mouth_overlap_pct": 100,
+      "eye_macro_f1": [
+        1.0,
+        0.98
+      ],
+      "mouth_macro_f1": [
+        0.984,
+        1.0
+      ]
+    },
+    {
+      "set": "Test",
+      "frames": 137,
+      "face_found": 137,
+      "eye_overlap_pct": 100,
+      "mouth_overlap_pct": 100,
+      "eye_macro_f1": [
+        0.938,
+        0.937
+      ],
+      "mouth_macro_f1": [
+        0.978,
+        0.978
+      ]
+    },
+    {
+      "set": "Every 10th video frame",
+      "frames": 1685,
+      "face_found": 1684,
+      "eye_overlap_pct": 95.3,
+      "mouth_overlap_pct": 80.7,
+      "eye_macro_f1": [
+        0.844,
+        0.828
+      ],
+      "mouth_macro_f1": [
+        0.864,
+        0.857
+      ]
+    }
+  ],
+  "drowsiness_tuning": [
+    {
+      "rule": "Current: 2 s, 15%, 2 yawns",
+      "chosen_on_same": 25,
+      "held_out": null,
+      "found": 18,
+      "false_alarms": 13,
+      "cnn": 27,
+      "yolo11n": 24,
+      "yolo11s": 28
+    },
+    {
+      "rule": "All three tuned: 3 s, 15%, 4 yawns",
+      "chosen_on_same": 29,
+      "held_out": 22.7,
+      "found": 14,
+      "false_alarms": 5,
+      "cnn": 28,
+      "yolo11n": 23,
+      "yolo11s": 28
+    },
+    {
+      "rule": "Closed share only: 18%",
+      "chosen_on_same": 30,
+      "held_out": 28.2,
+      "found": 11,
+      "false_alarms": 1,
+      "cnn": 26,
+      "yolo11n": 24,
+      "yolo11s": 25
+    }
   ]
 }

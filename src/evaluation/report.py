@@ -127,7 +127,17 @@ def _drowsiness_section():
         f"{people['sessions'] - people['drowsy_sessions']} as alert. {people['unsure_sessions']} more were marked "
         "\"unsure\" and are left out. The row \"Annotated states\" scores the rule itself. With so few sessions, "
         "differences of a few videos between the rows may be chance.\n",
-        *_table(header, with_baseline(list(people['scores'].items())))]
+        *_table(header, with_baseline(list(people['scores'].items()))),
+        "### Other thresholds tried\n",
+        "Correct decisions out of the 40 labelled sessions. \"Held out\" is the average over repeated 5-fold "
+        "cross-validation, where the thresholds are scored on sessions that were not used to choose them.\n",
+        *_table(["Thresholds", "Same sessions", "Held out", "Drowsy found (of 20)", "False alarms (of 20)",
+                 "With A's states", "With YOLO11n's states", "With YOLO11s's states"],
+                [[t['rule'], t['chosen_on_same'], t['held_out'] or "-", t['found'], t['false_alarms'], t['cnn'],
+                  t['yolo11n'], t['yolo11s']] for t in _load("extra_checks.json")['drowsiness_tuning']]),
+        "The current thresholds were kept. Tuning all three did not hold up on held-out sessions. The closed "
+        "share alone did slightly better there, but it misses 9 of the 20 drowsy sessions instead of 2 and "
+        "gives no gain with the states from the models.\n"]
 
 
 def build_report():

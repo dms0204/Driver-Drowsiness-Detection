@@ -33,17 +33,21 @@ Drowsiness decision per video. With the annotated eye and mouth states, the rule
 | B: YOLO11n | 27 | **0** |
 | B: YOLO11s | 29 | **0** |
 
-**Is the rule itself right?** Only partly. One person watched the videos and judged 20 as drowsy, 20 as alert and 7 as unsure. With the annotated states, the rule finds 18 of the 20 drowsy videos, but also marks 13 of the 20 alert ones as drowsy. It agrees with the person on 25 of 40 videos (63%); guessing would give 50%.
+**Is the rule itself right?** Only partly. One person watched the videos and judged 20 as drowsy, 20 as alert and 7 as unsure. Compared with that person, the rule (on the annotated states):
+
+- finds 18 of the 20 drowsy videos,
+- but also calls 13 of the 20 alert videos drowsy.
+
+That is 25 of 40 right (63%); guessing would give 50%. Other thresholds were tried, but none was clearly better. More labelled videos are needed to improve the rule.
 
 ### What the numbers mean
 
-- **A's Eye CNN and B are about equal overall.** On the videos, B raises fewer false alarms and A finds more closed eyes and more drowsy videos.
-- **YOLO11s is not clearly better than YOLO11n.** They score the same per frame on the videos, and YOLO11s finds only 2 more drowsy videos, but it takes 2.3 times as long per image. Each was trained once, so small differences may be chance.
-- **The rule is too sensitive.** It misses few drowsy videos but raises many false alarms. Its thresholds were chosen by hand and are not tuned. The check is rough: 40 videos, judged by one person.
-- **Darkness is the main weakness of the models.** At 0 lux, A finds 54% of the closed eyes, YOLO11n 23% and YOLO11s 36%. At 28 lux, A finds only 18%, and both YOLO models almost 90%.
-- **The GRU does not help.** It is worse than the Eye CNN alone on the test set and on the videos.
-- **Test scores are optimistic.** 85% of the test frames are within 5 frames of a training or validation frame, and only 22 closed-eye frames are scored.
-- **A has an easier task than B here.** A is given the correct positions of the eyes and mouth from the annotations; B has to find them itself.
+- **No model is best at everything.** On the videos, A finds more closed eyes; YOLO raises fewer false alarms.
+- **The larger YOLO is not worth its cost here.** YOLO11s scores about the same as YOLO11n but takes 2.3 times as long per image.
+- **Darkness is the main weakness.** With no light (0 lux), the models find only 23% to 54% of the closed eyes. In dim light (28 lux), A finds 18% and YOLO almost 90%.
+- **Looking at 5 frames instead of one (the GRU) does not help.** It scores lower than the Eye CNN alone.
+- **Trust the video scores more than the test scores.** Most test frames look almost the same as a training or validation frame.
+- **A has an easier task.** It is given the positions of the eyes and mouth; YOLO has to find them itself.
 
 All results, including validation, precision and lighting, are in [report.md](report.md).
 

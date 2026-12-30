@@ -12,8 +12,8 @@
     "sessions": 47,
     "drowsy_sessions": 38,
     "sessions_by_reason": {
-      "long closure": 19,
       "closed share": 26,
+      "long closure": 19,
       "yawns": 21
     }
   },
