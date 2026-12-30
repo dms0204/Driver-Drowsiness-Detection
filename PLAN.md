@@ -16,7 +16,7 @@ Detect driver drowsiness from camera frames, using two visible signs: closed eye
 |---|---|---|
 | 1 | Which thresholds make a driver "drowsy"? | Starting values in section 7, chosen by hand. They are too sensitive (13 of 20 alert videos are marked as drowsy), but tuning on the 40 labelled videos gave no clear gain |
 | 2 | Is the decision right? | Partly: the rule agrees with one person on 25 of 40 videos. A second person's labels would show how reliable that is |
-| 3 | Which model do we use: the CNNs, YOLO11n or a larger YOLO? | Open. All are about equal per frame. The CNNs miss fewer drowsy videos, YOLO raises fewer false alarms, and YOLO11s adds little over YOLO11n |
+| 3 | Which model do we use: the CNNs, YOLO11n or a larger YOLO? | **Decided: YOLO11n.** It finds the eyes and mouth itself, scores about the same per frame as the others, and is 2.3 times as fast as YOLO11s. Its weak point is missed closed eyes: it finds 67% of them on the videos, the Eye CNN 79% |
 | 4 | Which is worse: a missed closed eye or a false alarm? | Open. It decides YOLO's confidence threshold, now 0.25 (the default) |
 | 5 | How do we improve results in the dark: more data or stronger augmentation? | Open |
 | 6 | Do we train on some `other_testing` sessions? | Kept as an external check only |

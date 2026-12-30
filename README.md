@@ -42,6 +42,7 @@ That is 25 of 40 right (63%); guessing would give 50%. Other thresholds were tri
 
 ### What the numbers mean
 
+- **YOLO11n is the main model of this project.** It finds the eyes and mouth itself and scores about the same per frame as the others.
 - **No model is best at everything.** On the videos, A finds more closed eyes; YOLO raises fewer false alarms.
 - **The larger YOLO is not worth its cost here.** YOLO11s scores about the same as YOLO11n but takes 2.3 times as long per image.
 - **Darkness is the main weakness.** With no light (0 lux), the models find only 23% to 54% of the closed eyes. In dim light (28 lux), A finds 18% and YOLO almost 90%.
